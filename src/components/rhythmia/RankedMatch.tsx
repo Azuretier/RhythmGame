@@ -121,11 +121,11 @@ export default function RankedMatch({ playerName, onBack, ws, connectionStatus, 
     };
 
     const aiGame = new TetrisAIGame(gameSeed, difficulty, {
-      onBoardUpdate: (board, score, lines, combo, piece, hold) => {
+      onBoardUpdate: (board, score, lines, combo, piece, hold, nextQueue) => {
         dispatchFakeMessage({
           type: 'relayed',
           fromPlayerId: currentOpponentId,
-          payload: { event: 'board_update', board, score, lines, combo, piece, hold },
+          payload: { event: 'board_update', board, score, lines, combo, piece, hold, nextQueue },
         });
       },
       onGarbage: (lines) => {
