@@ -546,6 +546,23 @@ export const Block = {
   WarpedNylium: 448,
   LilyPad: 449,
   MagmaBlock: 450,
+  // Java Edition 1.18 runtime additions. IDs are append-only for save stability.
+  Deepslate: 451,
+  CobbledDeepslate: 452,
+  CopperOre: 453,
+  DeepslateCoalOre: 454,
+  DeepslateIronOre: 455,
+  DeepslateCopperOre: 456,
+  DeepslateGoldOre: 457,
+  DeepslateDiamondOre: 458,
+  DeepslateEmeraldOre: 459,
+  DeepslateLapisOre: 460,
+  DeepslateRedstoneOre: 461,
+  MossBlock: 462,
+  DripstoneBlock: 463,
+  PointedDripstone: 464,
+  Tuff: 465,
+  PistonHead: 466,
 } as const;
 
 export type BlockId = (typeof Block)[keyof typeof Block];

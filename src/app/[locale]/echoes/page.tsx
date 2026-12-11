@@ -1,11 +1,9 @@
 import { Metadata } from 'next';
 import EchoesPageClient from './EchoesPageClient';
-
-const baseUrl = 'https://azuretier.net';
+import { buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const localePrefix = locale === 'ja' ? '' : `/${locale}`;
 
   const titles: Record<string, string> = {
     ja: 'Echoes of Elysium | RHYTHMIA - Azuretier',
@@ -23,16 +21,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     fr: 'Echoes of Elysium — Découvrez un nouveau mode de jeu dans RHYTHMIA.',
   };
 
-  return {
+  return buildPageMetadata({
+    locale,
+    path: '/echoes',
     title: titles[locale] || titles.en,
     description: descriptions[locale] || descriptions.en,
-    openGraph: {
-      title: titles[locale] || titles.en,
-      description: descriptions[locale] || descriptions.en,
-      url: `${baseUrl}${localePrefix}/echoes`,
-      images: [{ url: `${baseUrl}/rhythmia.png`, width: 1200, height: 630 }],
-    },
-  };
+  });
 }
 
 export default function EchoesPage() {

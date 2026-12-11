@@ -598,7 +598,7 @@ export const MOB_REGISTRY: Record<string, MobDefinition> = {
     }),
     drops: [
       { item: 'raw_mutton', countMin: 1, countMax: 2, chance: 1.0, lootingBonus: 0.01 },
-      { item: 'white_wool', countMin: 1, countMax: 1, chance: 1.0, lootingBonus: 0.0 },
+      // Wool color/sheared state is resolved exactly once by MobStateManager.getDrops.
     ],
     spawnBiomes: GRASSY_BIOMES,
     breedable: true,

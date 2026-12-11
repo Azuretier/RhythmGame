@@ -252,6 +252,11 @@
     "shop": "ショップ"
   },
   "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · Consoleスタイル",
+      "description": "非公式の開発中ローカルゲーム。探索・採掘・建築・クラフトとブラウザー保存。2人目はゲームパッドで参加します。",
+      "players": "ローカル1–2人"
+    },
     "title": "ゲーム一覧",
     "subtitle": "次のアドベンチャーを選ぼう",
     "vanilla": {

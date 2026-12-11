@@ -1,4 +1,11 @@
 {
+  "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · Gaya konsol",
+      "description": "Game lokal tidak resmi yang sedang dikembangkan. Jelajahi, tambang, bangun, buat barang, dan simpan di browser. Pemain kedua bergabung dengan gamepad.",
+      "players": "1–2 pemain lokal"
+    }
+  },
   "lobby": {
     "loading": "MEMUAT",
     "selectServer": "PILIH MODE",

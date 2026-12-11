@@ -1,0 +1,6 @@
+
+D:\-\GitHub\azuretier.net\src\app\[locale]\games\GamesHub.tsx
+  6:69  warning  'Crosshair' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)
+

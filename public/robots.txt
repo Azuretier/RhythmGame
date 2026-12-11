@@ -4,6 +4,7 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /images/
+Disallow: /minecraft/play
 Disallow: /net*
 
 # Host

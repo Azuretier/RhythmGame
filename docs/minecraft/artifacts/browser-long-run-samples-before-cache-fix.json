@@ -1,0 +1,178 @@
+[
+  {
+    "phase": "descent-and-return",
+    "data": {
+      "elapsedSeconds": 99,
+      "activeSeconds": 90,
+      "frames": 7531,
+      "meanMs": 11.94,
+      "p95Ms": 28,
+      "maxMs": 1908,
+      "slowFrames": 51,
+      "droppedSimulationMs": 7319,
+      "maxTickMs": 53,
+      "maxDrawMs": 79,
+      "chunks": 49,
+      "geometries": 138,
+      "triangles": 127740,
+      "maxMeshMs": 144,
+      "maxGenerationMs": 44,
+      "heapMB": 323,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  {
+    "phase": "return-x1200",
+    "data": {
+      "elapsedSeconds": 173,
+      "activeSeconds": 164,
+      "frames": 9559,
+      "meanMs": 17.12,
+      "p95Ms": 44,
+      "maxMs": 2458,
+      "slowFrames": 251,
+      "droppedSimulationMs": 13174,
+      "maxTickMs": 53,
+      "maxDrawMs": 79,
+      "chunks": 42,
+      "geometries": 121,
+      "triangles": 101608,
+      "maxMeshMs": 183,
+      "maxGenerationMs": 44,
+      "heapMB": 129,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  {
+    "phase": "return-x1000",
+    "data": {
+      "elapsedSeconds": 233,
+      "activeSeconds": 224,
+      "frames": 10888,
+      "meanMs": 20.59,
+      "p95Ms": 47,
+      "maxMs": 2458,
+      "slowFrames": 410,
+      "droppedSimulationMs": 19139,
+      "maxTickMs": 53,
+      "maxDrawMs": 79,
+      "chunks": 49,
+      "geometries": 187,
+      "triangles": 208216,
+      "maxMeshMs": 183,
+      "maxGenerationMs": 44,
+      "heapMB": 434,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  {
+    "phase": "mountain-ascent",
+    "data": {
+      "elapsedSeconds": 337,
+      "activeSeconds": 328,
+      "frames": 13106,
+      "meanMs": 25.02,
+      "p95Ms": 69,
+      "maxMs": 2974,
+      "slowFrames": 1027,
+      "droppedSimulationMs": 32636,
+      "maxTickMs": 152,
+      "maxDrawMs": 105,
+      "chunks": 49,
+      "geometries": 249,
+      "triangles": 120760,
+      "maxMeshMs": 197,
+      "maxGenerationMs": 44,
+      "heapMB": 322,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  {
+    "phase": "fast-return",
+    "data": {
+      "elapsedSeconds": 393,
+      "activeSeconds": 384,
+      "frames": 16978,
+      "meanMs": 22.62,
+      "p95Ms": 69,
+      "maxMs": 2974,
+      "slowFrames": 1048,
+      "droppedSimulationMs": 39362,
+      "maxTickMs": 152,
+      "maxDrawMs": 105,
+      "chunks": 42,
+      "geometries": 210,
+      "triangles": 53972,
+      "maxMeshMs": 197,
+      "maxGenerationMs": 80,
+      "heapMB": 263,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  {
+    "phase": "return-x400",
+    "data": {
+      "elapsedSeconds": 461,
+      "activeSeconds": 452,
+      "frames": 22362,
+      "meanMs": 20.2,
+      "p95Ms": 61,
+      "maxMs": 2974,
+      "slowFrames": 1056,
+      "droppedSimulationMs": 46356,
+      "maxTickMs": 152,
+      "maxDrawMs": 105,
+      "chunks": 49,
+      "geometries": 254,
+      "triangles": 60632,
+      "maxMeshMs": 197,
+      "maxGenerationMs": 80,
+      "heapMB": 318,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  {
+    "phase": "near-original-x",
+    "data": {
+      "elapsedSeconds": 533,
+      "activeSeconds": 524,
+      "frames": 32953,
+      "meanMs": 15.91,
+      "p95Ms": 17,
+      "maxMs": 3194,
+      "slowFrames": 1066,
+      "droppedSimulationMs": 54292,
+      "maxTickMs": 152,
+      "maxDrawMs": 105,
+      "chunks": 42,
+      "geometries": 347,
+      "triangles": 55862,
+      "maxMeshMs": 197,
+      "maxGenerationMs": 80,
+      "heapMB": 444,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  {
+    "phase": "final-paused",
+    "data": {
+      "elapsedSeconds": 673,
+      "activeSeconds": 647,
+      "frames": 52336,
+      "meanMs": 12.36,
+      "p95Ms": 25,
+      "maxMs": 3194,
+      "slowFrames": 1119,
+      "droppedSimulationMs": 59408,
+      "maxTickMs": 152,
+      "maxDrawMs": 105,
+      "chunks": 49,
+      "geometries": 452,
+      "triangles": 222784,
+      "maxMeshMs": 197,
+      "maxGenerationMs": 80,
+      "heapMB": 297,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  }
+]

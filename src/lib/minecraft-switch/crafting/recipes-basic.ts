@@ -399,9 +399,8 @@ export const BASIC_RECIPES: CraftingRecipe[] = [
   },
   {
     id: 'flint_and_steel',
-    type: 'shaped',
-    pattern: ['F ', ' I'],
-    key: { 'F': 'flint', 'I': 'iron_ingot' },
+    type: 'shapeless',
+    ingredients: ['iron_ingot', 'flint'],
     result: 'flint_and_steel',
     resultCount: 1,
     category: 'tools',

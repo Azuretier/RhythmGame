@@ -17,7 +17,8 @@ import {
   MATERIAL_TIER_CONFIG,
   MS_CONFIG,
 } from '@/types/minecraft-switch';
-import type { ChunkedWorld } from '@/lib/minecraft-switch/world-gen/chunk-world';
+import type { BlockWorld } from '@/lib/minecraft-switch/world-gen/java118-world';
+import { getBlockCollisionBoxes } from './block-shapes';
 
 // =============================================================================
 // Block Drop Result
@@ -58,6 +59,21 @@ export interface PlaceResult {
 // 0 = instant break (torches, flowers, crops, tall grass).
 
 export const BLOCK_HARDNESS: Partial<Record<number, number>> = {
+  [Block.Deepslate]: 60,
+  [Block.CobbledDeepslate]: 70,
+  [Block.CopperOre]: 60,
+  [Block.DeepslateCoalOre]: 90,
+  [Block.DeepslateIronOre]: 90,
+  [Block.DeepslateCopperOre]: 90,
+  [Block.DeepslateGoldOre]: 90,
+  [Block.DeepslateDiamondOre]: 90,
+  [Block.DeepslateEmeraldOre]: 90,
+  [Block.DeepslateLapisOre]: 90,
+  [Block.DeepslateRedstoneOre]: 90,
+  [Block.MossBlock]: 2,
+  [Block.DripstoneBlock]: 30,
+  [Block.PointedDripstone]: 30,
+  [Block.Tuff]: 30,
   // Terrain
   [Block.Stone]: 30,
   [Block.Granite]: 30,
@@ -305,6 +321,19 @@ export interface BlockToolReq {
 }
 
 export const BLOCK_TOOL_REQUIREMENTS: Partial<Record<number, BlockToolReq>> = {
+  [Block.Deepslate]: { tool: 'pickaxe', minTier: 1 },
+  [Block.CobbledDeepslate]: { tool: 'pickaxe', minTier: 1 },
+  [Block.CopperOre]: { tool: 'pickaxe', minTier: 2 },
+  [Block.DeepslateCoalOre]: { tool: 'pickaxe', minTier: 1 },
+  [Block.DeepslateIronOre]: { tool: 'pickaxe', minTier: 2 },
+  [Block.DeepslateCopperOre]: { tool: 'pickaxe', minTier: 2 },
+  [Block.DeepslateGoldOre]: { tool: 'pickaxe', minTier: 3 },
+  [Block.DeepslateDiamondOre]: { tool: 'pickaxe', minTier: 3 },
+  [Block.DeepslateEmeraldOre]: { tool: 'pickaxe', minTier: 3 },
+  [Block.DeepslateLapisOre]: { tool: 'pickaxe', minTier: 2 },
+  [Block.DeepslateRedstoneOre]: { tool: 'pickaxe', minTier: 3 },
+  [Block.DripstoneBlock]: { tool: 'pickaxe', minTier: 1 },
+  [Block.Tuff]: { tool: 'pickaxe', minTier: 1 },
   // Stone family — pickaxe required, hand tier okay for drops
   [Block.Stone]: { tool: 'pickaxe', minTier: 1 },
   [Block.Cobblestone]: { tool: 'pickaxe', minTier: 1 },
@@ -458,6 +487,18 @@ export const BLOCK_TOOL_REQUIREMENTS: Partial<Record<number, BlockToolReq>> = {
 // Maps block IDs to their normal drops. Blocks not in this map drop themselves.
 
 const DEFAULT_DROPS: Partial<Record<number, BlockDropResult[]>> = {
+  [Block.IronOre]: [{ itemId: 'raw_iron', count: 1 }],
+  [Block.GoldOre]: [{ itemId: 'raw_gold', count: 1 }],
+  [Block.CopperOre]: [{ itemId: 'raw_copper', count: 3 }],
+  [Block.Deepslate]: [{ itemId: 'cobbled_deepslate', count: 1 }],
+  [Block.DeepslateCoalOre]: [{ itemId: 'coal', count: 1 }],
+  [Block.DeepslateIronOre]: [{ itemId: 'raw_iron', count: 1 }],
+  [Block.DeepslateCopperOre]: [{ itemId: 'raw_copper', count: 3 }],
+  [Block.DeepslateGoldOre]: [{ itemId: 'raw_gold', count: 1 }],
+  [Block.DeepslateDiamondOre]: [{ itemId: 'diamond', count: 1 }],
+  [Block.DeepslateEmeraldOre]: [{ itemId: 'emerald', count: 1 }],
+  [Block.DeepslateLapisOre]: [{ itemId: 'lapis_lazuli', count: 4 }],
+  [Block.DeepslateRedstoneOre]: [{ itemId: 'redstone_dust', count: 4 }],
   [Block.Stone]: [{ itemId: 'cobblestone', count: 1 }],
   [Block.Grass]: [{ itemId: 'dirt', count: 1 }],
   [Block.CoalOre]: [{ itemId: 'coal', count: 1 }],
@@ -681,6 +722,7 @@ function parseToolItem(toolItemId: string | null): { category: ToolCategory; tie
       break;
     }
   }
+  if (toolItemId.startsWith('golden_')) tier = 'wood';
 
   return { category, tier };
 }
@@ -731,6 +773,7 @@ export function getBreakTime(
   if (preferredTool !== 'none' && toolCategory === preferredTool) {
     // Correct tool — use tier mining speed
     speedMultiplier = tierConfig.miningSpeed;
+    if (toolItemId?.startsWith('golden_')) speedMultiplier = 12;
   } else if (toolCategory !== 'none' && toolCategory !== preferredTool) {
     // Wrong tool — default hand speed
     speedMultiplier = 1.0;
@@ -742,21 +785,13 @@ export function getBreakTime(
   }
 
   // Mining Fatigue modifier: multiply by 0.3^level
-  if (miningFatigueLevel > 0) {
-    speedMultiplier *= Math.pow(0.3, miningFatigueLevel);
-  }
+  if (miningFatigueLevel > 0) speedMultiplier *= [1, 0.3, 0.09, 0.0027, 0.00081][Math.min(4, miningFatigueLevel)];
 
   // Calculate damage per tick
-  let damage = speedMultiplier / hardness;
-
-  // Check if the tool can harvest this block
-  if (requirement) {
-    const tierLevel = MATERIAL_TIER_LEVEL[effectiveTier];
-    if (toolCategory !== requirement.tool || tierLevel < requirement.minTier) {
-      // Cannot harvest with this tool — mining is 3.33x slower
-      damage /= 3.333;
-    }
-  }
+  // Existing table stores hardness * 20, while Java uses hardness * 30 for
+  // harvestable blocks and hardness * 100 otherwise. Preferred tool != required.
+  const harvestable = canHarvest(blockId, toolItemId, effectiveTier);
+  let damage = speedMultiplier / (hardness * (harvestable ? 1.5 : 5));
 
   // Penalties
   if (inWater) {
@@ -785,7 +820,7 @@ export function canHarvest(
   const requirement = BLOCK_TOOL_REQUIREMENTS[blockId];
 
   // No requirement — any tool (or bare hands) can harvest
-  if (!requirement) return true;
+  if (!requirement || requirement.minTier === 0) return true;
 
   const { category: toolCategory, tier: parsedTier } = parseToolItem(toolItemId);
   const effectiveTier = toolTier ?? parsedTier;
@@ -818,6 +853,30 @@ export function getBlockDrops(
 
   // Check harvest permission
   if (!canHarvest(blockId, toolItemId)) return [];
+
+  // Java 1.18 built-in loot data; factual source record in reference-progression-1.18.json.
+  // Gravel must be a renewable route to flint for ignition tools and arrows.
+  if (blockId === Block.Gravel) {
+    if (silkTouch) return [{ itemId: 'gravel', count: 1 }];
+    const chance = [0.1, 0.14285715, 0.25, 1][Math.min(3, Math.max(0, Math.floor(fortuneLevel)))];
+    return [{ itemId: Math.random() < chance ? 'flint' : 'gravel', count: 1 }];
+  }
+
+  if (blockId === Block.OakLeaves || blockId === Block.DarkOakLeaves) {
+    if (silkTouch || toolItemId === 'shears') return [{ itemId: blockIdToItemId(blockId), count: 1 }];
+    const fortune = Math.max(0, Math.floor(fortuneLevel));
+    const result: BlockDropResult[] = [];
+    if (Math.random() < [0.05, 0.0625, 0.083333336, 0.1][Math.min(3, fortune)]) {
+      result.push({ itemId: blockId === Block.OakLeaves ? 'oak_sapling' : 'dark_oak_sapling', count: 1 });
+    }
+    if (Math.random() < [0.02, 0.022222223, 0.025, 0.033333335, 0.1][Math.min(4, fortune)]) {
+      result.push({ itemId: 'stick', count: 1 + Math.floor(Math.random() * 2) });
+    }
+    if (Math.random() < [0.005, 0.0055555557, 0.00625, 0.008333334, 0.025][Math.min(4, fortune)]) {
+      result.push({ itemId: 'apple', count: 1 });
+    }
+    return result;
+  }
 
   // Silk Touch: drop the block itself if applicable
   if (silkTouch && SILK_TOUCH_BLOCKS.has(blockId)) {
@@ -869,10 +928,13 @@ export function canPlaceBlock(
   targetY: number,
   targetZ: number,
   faceDirection: BlockFace,
-  world: ChunkedWorld,
+  world: BlockWorld,
 ): boolean {
   // Cannot place outside world bounds
-  if (targetY < 0 || targetY >= MS_CONFIG.WORLD_HEIGHT) return false;
+  if (!Number.isInteger(targetX) || !Number.isInteger(targetY) || !Number.isInteger(targetZ)) return false;
+  if (targetY < (world.minY ?? 0) || targetY >= (world.maxY ?? MS_CONFIG.WORLD_HEIGHT)) return false;
+  if (world.isInBounds && !world.isInBounds(targetX, targetZ)) return false;
+  if (world.isBlockLoaded && !world.isBlockLoaded(targetX, targetY, targetZ)) return false;
 
   // Target position must be air or a replaceable block (water, lava, tall grass, etc.)
   const existingBlock = world.getBlock(targetX, targetY, targetZ);
@@ -923,7 +985,7 @@ export function canPlaceBlock(
 
   // Doors need 2 blocks of vertical space
   if (isDoorBlock(blockId)) {
-    if (targetY + 1 >= MS_CONFIG.WORLD_HEIGHT) return false;
+    if (targetY + 1 >= (world.maxY ?? MS_CONFIG.WORLD_HEIGHT)) return false;
     const above = world.getBlock(targetX, targetY + 1, targetZ);
     if (!replaceableBlocks.has(above)) return false;
     // Must be placed on a solid floor
@@ -1036,95 +1098,49 @@ export function raycastBlock(
   origin: [number, number, number],
   direction: [number, number, number],
   maxDistance: number,
-  world: ChunkedWorld,
+  world: BlockWorld,
 ): RaycastHit | null {
-  const [ox, oy, oz] = origin;
-  const [dx, dy, dz] = direction;
-
-  // Avoid division by zero
-  const epsilon = 1e-10;
-  const dirX = Math.abs(dx) < epsilon ? epsilon : dx;
-  const dirY = Math.abs(dy) < epsilon ? epsilon : dy;
-  const dirZ = Math.abs(dz) < epsilon ? epsilon : dz;
-
-  // Current voxel position (floor to get block coordinates)
-  let voxelX = Math.floor(ox);
-  let voxelY = Math.floor(oy);
-  let voxelZ = Math.floor(oz);
-
-  // Step direction (1 or -1)
-  const stepX = dirX > 0 ? 1 : -1;
-  const stepY = dirY > 0 ? 1 : -1;
-  const stepZ = dirZ > 0 ? 1 : -1;
-
-  // tDelta: how far along the ray (in t units) to cross one voxel in each axis
-  const tDeltaX = Math.abs(1.0 / dirX);
-  const tDeltaY = Math.abs(1.0 / dirY);
-  const tDeltaZ = Math.abs(1.0 / dirZ);
-
-  // tMax: distance along the ray to the next voxel boundary in each axis
-  let tMaxX = stepX > 0
-    ? (Math.ceil(ox) - ox) * tDeltaX
-    : (ox - Math.floor(ox)) * tDeltaX;
-  let tMaxY = stepY > 0
-    ? (Math.ceil(oy) - oy) * tDeltaY
-    : (oy - Math.floor(oy)) * tDeltaY;
-  let tMaxZ = stepZ > 0
-    ? (Math.ceil(oz) - oz) * tDeltaZ
-    : (oz - Math.floor(oz)) * tDeltaZ;
-
-  // Handle exact integer positions
-  if (tMaxX === 0) tMaxX = tDeltaX;
-  if (tMaxY === 0) tMaxY = tDeltaY;
-  if (tMaxZ === 0) tMaxZ = tDeltaZ;
-
+  if (!origin.every(Number.isFinite) || !direction.every(Number.isFinite) || !Number.isFinite(maxDistance) || maxDistance <= 0) return null;
+  const length = Math.hypot(...direction);
+  if (length < 1e-10) return null;
+  const dir = direction.map(value => value / length);
+  const voxel = origin.map(Math.floor);
+  const step = dir.map(value => Math.sign(value));
+  const delta = dir.map(value => value === 0 ? Infinity : Math.abs(1 / value));
+  const next = dir.map((value, axis) => value === 0 ? Infinity : ((value > 0 ? voxel[axis] + 1 : voxel[axis]) - origin[axis]) / value);
+  const enteringFaces: BlockFace[] = ['west', 'bottom', 'north'];
+  const exitingFaces: BlockFace[] = ['east', 'top', 'south'];
   let distance = 0;
-  let lastFace: BlockFace = 'top';
-
-  // Traverse voxels
-  while (distance < maxDistance) {
-    // Check the current voxel
-    if (voxelY >= 0 && voxelY < MS_CONFIG.WORLD_HEIGHT) {
-      const blockId = world.getBlock(voxelX, voxelY, voxelZ);
-      if (blockId !== Block.Air && isBlockSolid(blockId)) {
-        return {
-          x: voxelX,
-          y: voxelY,
-          z: voxelZ,
-          face: lastFace,
-          distance,
-        };
+  while (distance <= maxDistance) {
+    const [x, y, z] = voxel;
+    if (y >= (world.minY ?? 0) && y < (world.maxY ?? MS_CONFIG.WORLD_HEIGHT)) {
+      if (world.isBlockLoaded && !world.isBlockLoaded(x, y, z)) return null;
+      const block = world.getBlock(x, y, z);
+      if (block !== Block.Air && block !== Block.Water && block !== Block.StillWater && block !== Block.Lava && block !== Block.StillLava) {
+        const shapes = getBlockCollisionBoxes(block, world.getBlockState?.(x, y, z) ?? 0);
+        // Non-colliding plants and torches remain selectable.
+        const targetShapes = shapes.length ? shapes : [[0.2, 0, 0.2, 0.8, 0.8, 0.8]];
+        let best: RaycastHit | null = null;
+        for (const box of targetShapes) {
+          let near = 0, far = maxDistance, face: BlockFace = 'top';
+          for (let axis = 0; axis < 3; axis++) {
+            const min = voxel[axis] + box[axis], max = voxel[axis] + box[axis + 3];
+            if (dir[axis] === 0) { if (origin[axis] < min || origin[axis] > max) far = -1; continue; }
+            const a = (min - origin[axis]) / dir[axis], b = (max - origin[axis]) / dir[axis];
+            const enter = Math.min(a, b), exit = Math.max(a, b);
+            if (enter >= near) { near = enter; face = dir[axis] > 0 ? enteringFaces[axis] : exitingFaces[axis]; }
+            far = Math.min(far, exit);
+          }
+          if (near <= far && far >= 0 && near >= 0 && near <= maxDistance && (!best || near < best.distance)) best = { x, y, z, face, distance: Math.max(0, near) };
+        }
+        if (best) return best;
       }
     }
-
-    // Advance to the next voxel boundary
-    if (tMaxX < tMaxY) {
-      if (tMaxX < tMaxZ) {
-        distance = tMaxX;
-        voxelX += stepX;
-        tMaxX += tDeltaX;
-        lastFace = stepX > 0 ? 'west' : 'east';
-      } else {
-        distance = tMaxZ;
-        voxelZ += stepZ;
-        tMaxZ += tDeltaZ;
-        lastFace = stepZ > 0 ? 'north' : 'south';
-      }
-    } else {
-      if (tMaxY < tMaxZ) {
-        distance = tMaxY;
-        voxelY += stepY;
-        tMaxY += tDeltaY;
-        lastFace = stepY > 0 ? 'bottom' : 'top';
-      } else {
-        distance = tMaxZ;
-        voxelZ += stepZ;
-        tMaxZ += tDeltaZ;
-        lastFace = stepZ > 0 ? 'north' : 'south';
-      }
-    }
+    const axis = next[0] <= next[1] && next[0] <= next[2] ? 0 : next[1] <= next[2] ? 1 : 2;
+    distance = next[axis];
+    voxel[axis] += step[axis];
+    next[axis] += delta[axis];
   }
-
   return null;
 }
 

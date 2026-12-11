@@ -9,7 +9,7 @@
 
 import type { BlockId } from '@/types/minecraft-switch';
 import { Block, MS_CONFIG } from '@/types/minecraft-switch';
-import type { ChunkedWorld } from '@/lib/minecraft-switch/world-gen/chunk-world';
+import type { MutableBlockWorld } from '@/lib/minecraft-switch/world-gen/java118-world';
 
 // =============================================================================
 // CONSTANTS
@@ -106,6 +106,7 @@ export function isImmovable(blockId: BlockId): boolean {
     blockId === Block.NoteBlock ||
     blockId === Block.Piston ||       // Extended pistons are immovable
     blockId === Block.StickyPiston
+    || blockId === Block.PistonHead
   );
 }
 
@@ -241,9 +242,9 @@ function sticksTo(blockA: BlockId, blockB: BlockId): boolean {
  */
 export class PistonEngine {
   /** Reference to the world for block operations. */
-  private world: ChunkedWorld;
+  private world: MutableBlockWorld;
 
-  constructor(world: ChunkedWorld) {
+  constructor(world: MutableBlockWorld) {
     this.world = world;
   }
 
@@ -275,6 +276,14 @@ export class PistonEngine {
     }
 
     const { blocksToMove, blocksToDestroy } = collectResult;
+    // Validate all destinations before mutating any source block. An unloaded or
+    // out-of-height destination must never cause a block to disappear.
+    for (const pos of [{ x, y, z }, ...blocksToMove]) {
+      const tx = pos.x + dir.x, ty = pos.y + dir.y, tz = pos.z + dir.z;
+      if ((this.world.isYInBounds && !this.world.isYInBounds(ty)) ||
+        (this.world.isInBounds && !this.world.isInBounds(tx, tz)) ||
+        (this.world.isBlockLoaded && !this.world.isBlockLoaded(tx, ty, tz))) return { success: false, movedBlocks: [], destroyedBlocks: [] };
+    }
     const movedBlocks: PistonResult['movedBlocks'] = [];
     const destroyedBlocks: PistonResult['destroyedBlocks'] = [];
 
@@ -288,8 +297,8 @@ export class PistonEngine {
     // Move blocks from furthest to nearest (to avoid overwriting)
     // Sort by distance from piston (furthest first)
     const sortedBlocks = [...blocksToMove].sort((a, b) => {
-      const distA = Math.abs(a.x - x) + Math.abs(a.y - y) + Math.abs(a.z - z);
-      const distB = Math.abs(b.x - x) + Math.abs(b.y - y) + Math.abs(b.z - z);
+      const distA = a.x * dir.x + a.y * dir.y + a.z * dir.z;
+      const distB = b.x * dir.x + b.y * dir.y + b.z * dir.z;
       return distB - distA;
     });
 
@@ -319,7 +328,7 @@ export class PistonEngine {
 
     // The piston head position should now be air (cleared by block moves)
     // Set it to a placeholder (piston block itself, or could be a separate block ID)
-    this.world.setBlock(headX, headY, headZ, Block.Air as BlockId);
+    this.world.setBlock(headX, headY, headZ, Block.PistonHead);
 
     return { success: true, movedBlocks, destroyedBlocks };
   }
@@ -354,6 +363,7 @@ export class PistonEngine {
     const headX = x + dir.x;
     const headY = y + dir.y;
     const headZ = z + dir.z;
+    if (this.world.getBlock(headX, headY, headZ) !== Block.PistonHead) return { success: false, movedBlocks: [], destroyedBlocks: [] };
     this.world.setBlock(headX, headY, headZ, Block.Air as BlockId);
 
     if (!isSticky) {
@@ -387,10 +397,18 @@ export class PistonEngine {
         return { success: true, movedBlocks, destroyedBlocks };
       }
 
+      const moving = new Set(chain.blocksToMove.map(pos => `${pos.x},${pos.y},${pos.z}`));
+      for (const pos of chain.blocksToMove) {
+        const tx = pos.x - dir.x, ty = pos.y - dir.y, tz = pos.z - dir.z;
+        if ((this.world.isYInBounds && !this.world.isYInBounds(ty)) ||
+          (this.world.isBlockLoaded && !this.world.isBlockLoaded(tx, ty, tz)) ||
+          (!moving.has(`${tx},${ty},${tz}`) && this.world.getBlock(tx, ty, tz) !== Block.Air)) return { success: true, movedBlocks, destroyedBlocks };
+      }
+
       // Move chain blocks (nearest first for pulling)
       const sortedChain = [...chain.blocksToMove].sort((a, b) => {
-        const distA = Math.abs(a.x - pullX) + Math.abs(a.y - pullY) + Math.abs(a.z - pullZ);
-        const distB = Math.abs(b.x - pullX) + Math.abs(b.y - pullY) + Math.abs(b.z - pullZ);
+        const distA = a.x * dir.x + a.y * dir.y + a.z * dir.z;
+        const distB = b.x * dir.x + b.y * dir.y + b.z * dir.z;
         return distA - distB;
       });
 
@@ -472,7 +490,7 @@ export class PistonEngine {
       if (blockId === Block.Air) continue;
 
       // Check bounds
-      if (!this.world.isYInBounds(pos.y)) {
+      if (this.world.isYInBounds && !this.world.isYInBounds(pos.y)) {
         return { success: false, blocksToMove: [], blocksToDestroy: [] };
       }
 

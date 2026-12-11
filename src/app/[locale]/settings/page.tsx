@@ -1,11 +1,9 @@
 import { Metadata } from 'next';
 import SettingsPage from './SettingsPage';
-
-const baseUrl = 'https://azuretier.net';
+import { buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const localePrefix = locale === 'ja' ? '' : `/${locale}`;
 
   const titles: Record<string, string> = {
     ja: '設定 | Azuretier',
@@ -23,15 +21,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     fr: 'Personnalisez votre profil, skin, thème et paramètres de langue.',
   };
 
-  return {
+  return buildPageMetadata({
+    locale,
+    path: '/settings',
     title: titles[locale] || titles.en,
     description: descriptions[locale] || descriptions.en,
-    openGraph: {
-      title: titles[locale] || titles.en,
-      description: descriptions[locale] || descriptions.en,
-      url: `${baseUrl}${localePrefix}/settings`,
-    },
-  };
+  });
 }
 
 export default function SettingsRoute() {

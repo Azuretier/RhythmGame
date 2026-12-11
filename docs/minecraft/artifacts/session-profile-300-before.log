@@ -1,0 +1,402 @@
+
+ RUN  v4.0.18 D:/-/GitHub/azuretier.net
+
+stdout | src/lib/minecraft-console/__tests__/session-profile.test.ts > session phase profile fixture > records 49-chunk simulation phase timings
+{"progress":25,"totals":{"physics":{"calls":25,"ms":2.313500000000431,"maxMs":0.8731999999999971},"survival":{"calls":25,"ms":0.21610000000009677,"maxMs":0.0988999999999578},"chunkFrontier":{"calls":49,"ms":23.86779999999817,"maxMs":1.4639999999999418},"fluids":{"calls":25,"ms":46.30899999999974,"maxMs":4.633000000000038},"redstone":{"calls":25,"ms":0.15230000000019572,"maxMs":0.0806999999999789},"systems":{"calls":25,"ms":93.23139999999921,"maxMs":24.953500000000076},"ecosystem":{"calls":25,"ms":1.6802000000006956,"maxMs":0.8049000000000888},"wholeTick":{"calls":25,"ms":99.6202000000003,"maxMs":27.545299999999997}},"pendingFluidUpdates":2464}
+{"progress":50,"totals":{"physics":{"calls":50,"ms":3.467200000001185,"maxMs":0.8731999999999971},"survival":{"calls":50,"ms":0.2773000000004231,"maxMs":0.0988999999999578},"chunkFrontier":{"calls":49,"ms":23.86779999999817,"maxMs":1.4639999999999418},"fluids":{"calls":50,"ms":171.12009999999964,"maxMs":8.38149999999996},"redstone":{"calls":50,"ms":0.2145999999995638,"maxMs":0.0806999999999789},"systems":{"calls":50,"ms":234.57049999999867,"maxMs":24.953500000000076},"ecosystem":{"calls":50,"ms":2.3090000000008786,"maxMs":0.8049000000000888},"wholeTick":{"calls":50,"ms":243.7383000000002,"maxMs":27.545299999999997}},"pendingFluidUpdates":5401}
+{"progress":75,"totals":{"physics":{"calls":75,"ms":4.650300000001835,"maxMs":0.8731999999999971},"survival":{"calls":75,"ms":0.3410000000005766,"maxMs":0.0988999999999578},"chunkFrontier":{"calls":49,"ms":23.86779999999817,"maxMs":1.4639999999999418},"fluids":{"calls":75,"ms":448.78959999999984,"maxMs":16.24479999999994},"redstone":{"calls":75,"ms":0.2901999999990039,"maxMs":0.0806999999999789},"systems":{"calls":75,"ms":536.7571999999989,"maxMs":24.953500000000076},"ecosystem":{"calls":75,"ms":2.9859000000005835,"maxMs":0.8049000000000888},"wholeTick":{"calls":75,"ms":548.8421000000003,"maxMs":27.545299999999997}},"pendingFluidUpdates":8606}
+{"progress":100,"totals":{"physics":{"calls":100,"ms":5.829500000001417,"maxMs":0.8731999999999971},"survival":{"calls":100,"ms":0.4097000000006119,"maxMs":0.0988999999999578},"chunkFrontier":{"calls":49,"ms":23.86779999999817,"maxMs":1.4639999999999418},"fluids":{"calls":100,"ms":881.601799999999,"maxMs":30.679799999999886},"redstone":{"calls":100,"ms":0.4127999999986969,"maxMs":0.0806999999999789},"systems":{"calls":100,"ms":1000.4963999999989,"maxMs":31.37559999999985},"ecosystem":{"calls":100,"ms":4.308400000001257,"maxMs":0.8049000000000888},"wholeTick":{"calls":100,"ms":1016.230800000001,"maxMs":31.597799999999552}},"pendingFluidUpdates":11543}
+{"progress":125,"totals":{"physics":{"calls":125,"ms":7.9240000000002055,"maxMs":0.8731999999999971},"survival":{"calls":125,"ms":0.48730000000159635,"maxMs":0.0988999999999578},"chunkFrontier":{"calls":49,"ms":23.86779999999817,"maxMs":1.4639999999999418},"fluids":{"calls":125,"ms":2256.4208,"maxMs":178.5888},"redstone":{"calls":125,"ms":0.5172999999986132,"maxMs":0.0806999999999789},"systems":{"calls":125,"ms":2388.3615,"maxMs":178.64609999999993},"ecosystem":{"calls":125,"ms":7.446300000000974,"maxMs":1.8635999999996784},"wholeTick":{"calls":125,"ms":2410.7082000000014,"maxMs":181.49139999999989}},"pendingFluidUpdates":15063}
+{"progress":150,"totals":{"physics":{"calls":150,"ms":9.923300000001518,"maxMs":0.8731999999999971},"survival":{"calls":150,"ms":0.5890999999996893,"maxMs":0.0988999999999578},"chunkFrontier":{"calls":49,"ms":23.86779999999817,"maxMs":1.4639999999999418},"fluids":{"calls":150,"ms":7394.7950999999985,"maxMs":356.9961999999996},"redstone":{"calls":150,"ms":0.6364000000025953,"maxMs":0.0806999999999789},"systems":{"calls":150,"ms":7698.946999999999,"maxMs":357.0589},"ecosystem":{"calls":150,"ms":9.247799999997369,"maxMs":1.8635999999996784},"wholeTick":{"calls":150,"ms":7730.594600000003,"maxMs":360.8719000000001}},"pendingFluidUpdates":17972}
+{"progress":175,"totals":{"physics":{"calls":175,"ms":12.272300000003497,"maxMs":0.8731999999999971},"survival":{"calls":175,"ms":0.6910999999931846,"maxMs":0.0988999999999578},"chunkFrontier":{"calls":49,"ms":23.86779999999817,"maxMs":1.4639999999999418},"fluids":{"calls":175,"ms":13911.506699999996,"maxMs":452.7105999999985},"redstone":{"calls":175,"ms":0.7541000000032909,"maxMs":0.0806999999999789},"systems":{"calls":175,"ms":14325.516899999995,"maxMs":452.77080000000024},"ecosystem":{"calls":175,"ms":11.957899999997608,"maxMs":1.8635999999996784},"wholeTick":{"calls":175,"ms":14366.29160000001,"maxMs":452.9775000000009}},"pendingFluidUpdates":21314}
+{"progress":200,"totals":{"physics":{"calls":200,"ms":14.40569999999866,"maxMs":0.8731999999999971},"survival":{"calls":200,"ms":0.7919999999908214,"maxMs":0.0988999999999578},"chunkFrontier":{"calls":49,"ms":23.86779999999817,"maxMs":1.4639999999999418},"fluids":{"calls":200,"ms":19249.769800000002,"maxMs":452.7105999999985},"redstone":{"calls":200,"ms":1.5889000000092892,"maxMs":0.71389999999883},"systems":{"calls":200,"ms":19770.175,"maxMs":452.77080000000024},"ecosystem":{"calls":200,"ms":14.361500000004526,"maxMs":1.8635999999996784},"wholeTick":{"calls":200,"ms":19819.324200000017,"maxMs":452.9775000000009}},"pendingFluidUpdates":24727}
+{"progress":225,"totals":{"physics":{"calls":225,"ms":17.378000000007205,"maxMs":0.8731999999999971},"survival":{"calls":225,"ms":0.881999999980053,"maxMs":0.0988999999999578},"chunkFrontier":{"calls":49,"ms":23.86779999999817,"maxMs":1.4639999999999418},"fluids":{"calls":225,"ms":22848.579100000006,"maxMs":452.7105999999985},"redstone":{"calls":225,"ms":1.6963000000137072,"maxMs":0.71389999999883},"systems":{"calls":225,"ms":23574.420400000003,"maxMs":452.77080000000024},"ecosystem":{"calls":225,"ms":16.87320000001455,"maxMs":1.8635999999996784},"wholeTick":{"calls":225,"ms":23631.001500000006,"maxMs":452.9775000000009}},"pendingFluidUpdates":27473}
+{"progress":250,"totals":{"physics":{"calls":250,"ms":20.04590000000394,"maxMs":0.8731999999999971},"survival":{"calls":250,"ms":0.9657999999767526,"maxMs":0.0988999999999578},"chunkFrontier":{"calls":49,"ms":23.86779999999817,"maxMs":1.4639999999999418},"fluids":{"calls":250,"ms":28435.435700000016,"maxMs":452.7105999999985},"redstone":{"calls":250,"ms":1.7974000000135675,"maxMs":0.71389999999883},"systems":{"calls":250,"ms":29198.060899999993,"maxMs":452.77080000000024},"ecosystem":{"calls":250,"ms":18.596500000012384,"maxMs":1.8635999999996784},"wholeTick":{"calls":250,"ms":29261.466900000007,"maxMs":452.9775000000009}},"pendingFluidUpdates":30345}
+{"progress":275,"totals":{"physics":{"calls":275,"ms":22.300599999997985,"maxMs":0.8731999999999971},"survival":{"calls":275,"ms":1.103899999962323,"maxMs":0.0988999999999578},"chunkFrontier":{"calls":49,"ms":23.86779999999817,"maxMs":1.4639999999999418},"fluids":{"calls":275,"ms":34094.39680000006,"maxMs":452.7105999999985},"redstone":{"calls":275,"ms":1.898900000003323,"maxMs":0.71389999999883},"systems":{"calls":275,"ms":34948.60289999998,"maxMs":452.77080000000024},"ecosystem":{"calls":275,"ms":21.65220000001318,"maxMs":1.8635999999996784},"wholeTick":{"calls":275,"ms":35019.83839999999,"maxMs":452.9775000000009}},"pendingFluidUpdates":33401}
+{"progress":300,"totals":{"physics":{"calls":300,"ms":23.850699999983817,"maxMs":0.8731999999999971},"survival":{"calls":300,"ms":1.1836999999691216,"maxMs":0.0988999999999578},"chunkFrontier":{"calls":49,"ms":23.86779999999817,"maxMs":1.4639999999999418},"fluids":{"calls":300,"ms":41579.09910000006,"maxMs":457.9458999999988},"redstone":{"calls":300,"ms":3.697600000024522,"maxMs":1.6990000000005239},"systems":{"calls":300,"ms":42436.26509999998,"maxMs":458.0005000000019},"ecosystem":{"calls":300,"ms":25.559300000017174,"maxMs":1.8635999999996784},"wholeTick":{"calls":300,"ms":42515.290299999964,"maxMs":458.1947}},"pendingFluidUpdates":36580}
+{
+  "kind": "Node simulation profile; not browser FPS",
+  "seed": "console-survival-118",
+  "loadedChunks": 49,
+  "constructionMs": 552.3602999999999,
+  "position": {
+    "x": 0.5,
+    "y": 95,
+    "z": -0.9
+  },
+  "totals": {
+    "physics": {
+      "calls": 300,
+      "ms": 23.850699999983817,
+      "maxMs": 0.8731999999999971
+    },
+    "survival": {
+      "calls": 300,
+      "ms": 1.1836999999691216,
+      "maxMs": 0.0988999999999578
+    },
+    "chunkFrontier": {
+      "calls": 49,
+      "ms": 23.86779999999817,
+      "maxMs": 1.4639999999999418
+    },
+    "fluids": {
+      "calls": 300,
+      "ms": 41579.09910000006,
+      "maxMs": 457.9458999999988
+    },
+    "redstone": {
+      "calls": 300,
+      "ms": 3.697600000024522,
+      "maxMs": 1.6990000000005239
+    },
+    "systems": {
+      "calls": 300,
+      "ms": 42436.26509999998,
+      "maxMs": 458.0005000000019
+    },
+    "ecosystem": {
+      "calls": 300,
+      "ms": 25.559300000017174,
+      "maxMs": 1.8635999999996784
+    },
+    "wholeTick": {
+      "calls": 300,
+      "ms": 42515.290299999964,
+      "maxMs": 458.1947
+    }
+  },
+  "firstTicks": [
+    {
+      "tick": 1,
+      "physics": 0.8731999999999971,
+      "survival": 0.0988999999999578,
+      "chunkFrontier": 23.86779999999817,
+      "fluids": 0.14609999999993306,
+      "redstone": 0.0806999999999789,
+      "systems": 24.953500000000076,
+      "ecosystem": 0.8049000000000888,
+      "wholeTick": 27.545299999999997
+    },
+    {
+      "tick": 2,
+      "physics": 0.16570000000001528,
+      "survival": 0.003100000000131331,
+      "fluids": 0.01209999999991851,
+      "redstone": 0.0028999999999541615,
+      "systems": 0.12089999999989232,
+      "ecosystem": 0.0342000000000553,
+      "wholeTick": 0.5090999999999894
+    },
+    {
+      "tick": 3,
+      "physics": 0.05870000000004438,
+      "survival": 0.002300000000104774,
+      "fluids": 0.005400000000008731,
+      "redstone": 0.001099999999951251,
+      "systems": 0.018299999999953798,
+      "ecosystem": 0.024599999999963984,
+      "wholeTick": 0.17140000000017608
+    },
+    {
+      "tick": 4,
+      "physics": 0.0501000000001568,
+      "survival": 0.0014999999998508429,
+      "fluids": 0.004999999999881766,
+      "redstone": 0.0009999999999763531,
+      "systems": 0.012799999999970169,
+      "ecosystem": 0.10920000000010077,
+      "wholeTick": 0.21529999999984284
+    },
+    {
+      "tick": 5,
+      "physics": 0.04780000000005202,
+      "survival": 0.0020999999999276042,
+      "fluids": 4.14650000000006,
+      "redstone": 0.005300000000033833,
+      "systems": 4.168999999999869,
+      "ecosystem": 0.05819999999994252,
+      "wholeTick": 4.4353000000000975
+    },
+    {
+      "tick": 6,
+      "physics": 0.06190000000015061,
+      "survival": 0.003300000000081127,
+      "fluids": 0.6527000000000953,
+      "redstone": 0.006200000000035288,
+      "systems": 3.2586999999998625,
+      "ecosystem": 0.08339999999998327,
+      "wholeTick": 3.5036999999999807
+    },
+    {
+      "tick": 7,
+      "physics": 0.05720000000019354,
+      "survival": 0.004299999999830106,
+      "fluids": 0.023400000000037835,
+      "redstone": 0.0020999999999276042,
+      "systems": 0.7502999999999247,
+      "ecosystem": 0.031799999999975626,
+      "wholeTick": 0.8994999999999891
+    },
+    {
+      "tick": 8,
+      "physics": 0.0704000000000633,
+      "survival": 0.002900000000181535,
+      "fluids": 0.022100000000136788,
+      "redstone": 0.0009000000000014552,
+      "systems": 0.03139999999984866,
+      "ecosystem": 0.015100000000074942,
+      "wholeTick": 0.1515999999999167
+    },
+    {
+      "tick": 9,
+      "physics": 0.12360000000012406,
+      "survival": 0.05319999999983338,
+      "fluids": 0.02159999999980755,
+      "redstone": 0.0018000000000029104,
+      "systems": 0.032299999999850115,
+      "ecosystem": 0.09770000000003165,
+      "wholeTick": 0.43280000000004293
+    },
+    {
+      "tick": 10,
+      "physics": 0.06289999999989959,
+      "survival": 0.008199999999987995,
+      "fluids": 2.021199999999908,
+      "redstone": 0.009699999999838838,
+      "systems": 2.047900000000027,
+      "ecosystem": 0.04670000000010077,
+      "wholeTick": 2.2328999999999724
+    }
+  ],
+  "lastTicks": [
+    {
+      "tick": 291,
+      "physics": 0.05049999999755528,
+      "survival": 0.002700000004551839,
+      "fluids": 218.84870000000228,
+      "redstone": 0.004099999998288695,
+      "systems": 218.89769999999407,
+      "ecosystem": 0.0625,
+      "wholeTick": 219.0691999999981
+    },
+    {
+      "tick": 292,
+      "physics": 0.052700000000186265,
+      "survival": 0.0031999999991967343,
+      "fluids": 303.148199999996,
+      "redstone": 1.6990000000005239,
+      "systems": 304.8975999999966,
+      "ecosystem": 0.2044000000023516,
+      "wholeTick": 305.2791999999972
+    },
+    {
+      "tick": 293,
+      "physics": 0.05730000000039581,
+      "survival": 0.0037999999985913746,
+      "fluids": 325.428899999999,
+      "redstone": 0.004099999998288695,
+      "systems": 325.47699999999895,
+      "ecosystem": 0.07089999999880092,
+      "wholeTick": 325.67559999999503
+    },
+    {
+      "tick": 294,
+      "physics": 0.05200000000331784,
+      "survival": 0.0025000000023283064,
+      "fluids": 251.90209999999934,
+      "redstone": 0.0031999999991967343,
+      "systems": 251.94630000000325,
+      "ecosystem": 0.054799999998067506,
+      "wholeTick": 252.11160000000382
+    },
+    {
+      "tick": 295,
+      "physics": 0.0478000000002794,
+      "survival": 0.0028000000020256266,
+      "fluids": 305.6105000000025,
+      "redstone": 0.00420000000303844,
+      "systems": 305.65669999999955,
+      "ecosystem": 0.06180000000313157,
+      "wholeTick": 305.82280000000173
+    },
+    {
+      "tick": 296,
+      "physics": 0.05040000000008149,
+      "survival": 0.003099999994446989,
+      "fluids": 324.7743000000046,
+      "redstone": 0.003899999996065162,
+      "systems": 324.8197,
+      "ecosystem": 0.05719999999564607,
+      "wholeTick": 324.98599999999715
+    },
+    {
+      "tick": 297,
+      "physics": 0.04750000000058208,
+      "survival": 0.002899999999499414,
+      "fluids": 302.39110000000073,
+      "redstone": 0.00420000000303844,
+      "systems": 302.4392000000007,
+      "ecosystem": 0.06859999999869615,
+      "wholeTick": 302.6134999999995
+    },
+    {
+      "tick": 298,
+      "physics": 0.05749999999534339,
+      "survival": 0.003299999996670522,
+      "fluids": 309.82050000000163,
+      "redstone": 0.00420000000303844,
+      "systems": 309.8701000000001,
+      "ecosystem": 0.1635999999998603,
+      "wholeTick": 310.1595000000016
+    },
+    {
+      "tick": 299,
+      "physics": 0.055699999997159466,
+      "survival": 0.003099999994446989,
+      "fluids": 259.4343000000008,
+      "redstone": 0.0034999999988940544,
+      "systems": 259.48359999999957,
+      "ecosystem": 1.0190000000002328,
+      "wholeTick": 260.74669999999605
+    },
+    {
+      "tick": 300,
+      "physics": 0.13439999999536667,
+      "survival": 0.004899999999906868,
+      "fluids": 191.34739999999874,
+      "redstone": 0.00420000000303844,
+      "systems": 191.39630000000034,
+      "ecosystem": 0.06070000000181608,
+      "wholeTick": 191.87519999999495
+    }
+  ],
+  "slowestTicks": [
+    {
+      "tick": 282,
+      "physics": 0.05069999999977881,
+      "survival": 0.0033000000039464794,
+      "fluids": 457.9458999999988,
+      "redstone": 0.00480000000243308,
+      "systems": 458.0005000000019,
+      "ecosystem": 0.07899999999790452,
+      "wholeTick": 458.1947
+    },
+    {
+      "tick": 171,
+      "physics": 0.06589999999960128,
+      "survival": 0.004899999999906868,
+      "fluids": 452.7105999999985,
+      "redstone": 0.005100000000311411,
+      "systems": 452.77080000000024,
+      "ecosystem": 0.06259999999929278,
+      "wholeTick": 452.9775000000009
+    },
+    {
+      "tick": 251,
+      "physics": 0.07540000000153668,
+      "survival": 0.004100000001926674,
+      "fluids": 400.00420000000304,
+      "redstone": 0.004399999997986015,
+      "systems": 408.46970000000147,
+      "ecosystem": 0.07029999999940628,
+      "wholeTick": 408.70460000000094
+    },
+    {
+      "tick": 283,
+      "physics": 0.05970000000525033,
+      "survival": 0.003400000001420267,
+      "fluids": 400.0803999999989,
+      "redstone": 0.0044999999954598024,
+      "systems": 400.135199999997,
+      "ecosystem": 0.07920000000012806,
+      "wholeTick": 400.34569999999803
+    },
+    {
+      "tick": 184,
+      "physics": 0.06859999999869615,
+      "survival": 0.004300000000512227,
+      "fluids": 377.5482000000011,
+      "redstone": 0.005300000000715954,
+      "systems": 377.60329999999885,
+      "ecosystem": 0.06800000000293949,
+      "wholeTick": 377.8185000000012
+    },
+    {
+      "tick": 156,
+      "physics": 0.08389999999963038,
+      "survival": 0.004499999999097781,
+      "fluids": 373.10089999999946,
+      "redstone": 0.005199999999604188,
+      "systems": 373.76770000000033,
+      "ecosystem": 0.06489999999939755,
+      "wholeTick": 374.016599999999
+    },
+    {
+      "tick": 131,
+      "physics": 0.112899999999172,
+      "survival": 0.004799999999704596,
+      "fluids": 356.9961999999996,
+      "redstone": 0.0046999999995023245,
+      "systems": 357.0589,
+      "ecosystem": 0.05989999999928841,
+      "wholeTick": 360.8719000000001
+    },
+    {
+      "tick": 284,
+      "physics": 0.05940000000555301,
+      "survival": 0.0036000000036437996,
+      "fluids": 353.22000000000116,
+      "redstone": 0.004000000000814907,
+      "systems": 353.27610000000277,
+      "ecosystem": 0.06970000000001164,
+      "wholeTick": 353.4756000000052
+    },
+    {
+      "tick": 249,
+      "physics": 0.7449999999989814,
+      "survival": 0.004000000000814907,
+      "fluids": 342.1944999999978,
+      "redstone": 0.00450000000273576,
+      "systems": 342.2494000000006,
+      "ecosystem": 0.07999999999810825,
+      "wholeTick": 343.15689999999813
+    },
+    {
+      "tick": 157,
+      "physics": 0.06739999999990687,
+      "survival": 0.003999999998995918,
+      "fluids": 341.6823000000004,
+      "redstone": 0.004300000000512227,
+      "systems": 341.733400000001,
+      "ecosystem": 0.05950000000120781,
+      "wholeTick": 341.9347999999991
+    }
+  ],
+  "pendingFluidUpdates": 36580
+}
+
+ ❯ src/lib/minecraft-console/__tests__/session-profile.test.ts (1 test | 1 failed) 43115ms
+     × records 49-chunk simulation phase timings 43114ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/minecraft-console/__tests__/session-profile.test.ts > session phase profile fixture > records 49-chunk simulation phase timings
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/minecraft-console/__tests__/session-profile.test.ts:8:3
+      6| 
+      7| describe.skipIf(process.env.MINECRAFT_PROFILE !== '1')('session phase …
+      8|   it('records 49-chunk simulation phase timings', () => {
+       |   ^
+      9|     const tickLimit = Math.max(10, Math.min(1800, Number(process.env.M…
+     10|     const saved = createConsoleWorld({ name: 'Phase profile fixture', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  10:44:19
+   Duration  44.02s (transform 475ms, setup 0ms, import 586ms, tests 43.12s, environment 0ms)
+

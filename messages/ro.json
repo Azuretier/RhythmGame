@@ -1,4 +1,11 @@
 {
+  "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · Stil consolă",
+      "description": "Joc local neoficial în dezvoltare. Explorează, minează, construiește, creează obiecte și salvează în browser. Al doilea jucător se alătură cu un gamepad.",
+      "players": "1–2 jucători locali"
+    }
+  },
   "lobby": {
     "loading": "SE ÎNCARCĂ",
     "selectServer": "SELECTEAZĂ MOD",

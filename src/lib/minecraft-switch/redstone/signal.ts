@@ -9,7 +9,7 @@
 
 import type { BlockId, RedstoneState } from '@/types/minecraft-switch';
 import { Block, MS_CONFIG } from '@/types/minecraft-switch';
-import type { ChunkedWorld } from '@/lib/minecraft-switch/world-gen/chunk-world';
+import type { BlockWorld } from '@/lib/minecraft-switch/world-gen/java118-world';
 
 // =============================================================================
 // CONSTANTS
@@ -49,6 +49,16 @@ interface ScheduledUpdate {
   triggerTick: number;
   /** Priority for same-tick ordering (lower = first). */
   priority: number;
+  release?: boolean;
+}
+
+export interface RedstoneSnapshot {
+  currentTick: number;
+  powerLevels: [string, number][];
+  componentStates: [string, RedstoneState][];
+  scheduledUpdates: ScheduledUpdate[];
+  pendingUpdates: string[];
+  torchBurnout: [string, TorchBurnoutEntry][];
 }
 
 /** Torch burnout tracking entry. */
@@ -252,12 +262,12 @@ function posKey(x: number, y: number, z: number): string {
  */
 export class RedstoneEngine {
   /** Reference to the world for block queries. */
-  private world: ChunkedWorld;
+  private world: BlockWorld;
 
   /** Current game tick counter. */
   private currentTick: number = 0;
 
-  /** Power level at each redstone-relevant position. */
+  /** Nonzero power levels; absence represents zero without retaining ordinary terrain. */
   private powerLevels: Map<string, number> = new Map();
 
   /** Redstone state metadata for components (repeater delay, comparator mode, etc.). */
@@ -272,7 +282,7 @@ export class RedstoneEngine {
   /** Blocks that need update processing this tick. */
   private pendingUpdates: Set<string> = new Set();
 
-  constructor(world: ChunkedWorld) {
+  constructor(world: BlockWorld) {
     this.world = world;
   }
 
@@ -390,6 +400,10 @@ export class RedstoneEngine {
 
     // Execute due updates
     for (const update of dueUpdates) {
+      if (update.release) {
+        const state = this.componentStates.get(posKey(update.x, update.y, update.z));
+        if (state) { state.power = 0; state.strongPower = false; state.weakPower = false; }
+      }
       this.recalculatePower(update.x, update.y, update.z);
     }
 
@@ -451,6 +465,7 @@ export class RedstoneEngine {
     // Schedule deactivation
     const pulseDuration = isWoodButton(blockId) ? WOOD_BUTTON_PULSE : STONE_BUTTON_PULSE;
     this.scheduleUpdate(x, y, z, pulseDuration);
+    this.scheduledUpdates[this.scheduledUpdates.length - 1].release = true;
   }
 
   /**
@@ -547,6 +562,7 @@ export class RedstoneEngine {
 
     // Schedule deactivation
     this.scheduleUpdate(x, y, z, OBSERVER_PULSE_TICKS);
+    this.scheduledUpdates[this.scheduledUpdates.length - 1].release = true;
   }
 
   // ---------------------------------------------------------------------------
@@ -583,7 +599,8 @@ export class RedstoneEngine {
       newPower = state?.power ?? 0;
     }
 
-    this.powerLevels.set(key, newPower);
+    if (newPower > 0) this.powerLevels.set(key, newPower);
+    else this.powerLevels.delete(key);
 
     // If power changed, queue neighbor updates
     if (oldPower !== newPower) {
@@ -681,7 +698,9 @@ export class RedstoneEngine {
     // or to the side block (for wall torches)
     const belowPowered = this.isBlockPoweredExcluding(x, y - 1, z, x, y, z);
 
-    const oldPower = this.powerLevels.get(key) ?? MAX_POWER;
+    // A new torch starts lit, but an evaluated torch with no sparse power entry
+    // is off. Keep that distinction so repeated off updates do not cause burnout.
+    const oldPower = this.powerLevels.get(key) ?? (this.componentStates.has(key) ? 0 : MAX_POWER);
     const newPower = belowPowered ? 0 : MAX_POWER;
 
     // Track toggles for burnout detection
@@ -868,9 +887,8 @@ export class RedstoneEngine {
    * by tracking visited positions.
    */
   private processPendingUpdates(): void {
-    const visited = new Set<string>();
     let iterations = 0;
-    const MAX_ITERATIONS = 10000; // Safety limit
+    const MAX_ITERATIONS = 256;
 
     while (this.pendingUpdates.size > 0 && iterations < MAX_ITERATIONS) {
       iterations++;
@@ -879,9 +897,6 @@ export class RedstoneEngine {
       this.pendingUpdates.clear();
 
       for (const key of keys) {
-        if (visited.has(key)) continue;
-        visited.add(key);
-
         const [xs, ys, zs] = key.split(',');
         const x = parseInt(xs, 10);
         const y = parseInt(ys, 10);
@@ -993,6 +1008,28 @@ export class RedstoneEngine {
    */
   getComponentState(x: number, y: number, z: number): RedstoneState | undefined {
     return this.componentStates.get(posKey(x, y, z));
+  }
+
+  serialize(): RedstoneSnapshot {
+    return {
+      currentTick: this.currentTick,
+      powerLevels: [...this.powerLevels],
+      componentStates: [...this.componentStates].map(([key, state]) => [key, { ...state, connections: { ...state.connections } }]),
+      scheduledUpdates: this.scheduledUpdates.map(update => ({ ...update })),
+      pendingUpdates: [...this.pendingUpdates],
+      torchBurnout: [...this.torchBurnout].map(([key, entry]) => [key, { toggleTicks: [...entry.toggleTicks] }]),
+    };
+  }
+
+  restore(snapshot: RedstoneSnapshot): void {
+    if (!Number.isSafeInteger(snapshot.currentTick) || snapshot.currentTick < 0) throw new Error('Invalid redstone snapshot');
+    this.currentTick = snapshot.currentTick;
+    // Older saves retained zero entries for every terrain/fluid neighbor update.
+    this.powerLevels = new Map(snapshot.powerLevels.filter(([, power]) => power > 0));
+    this.componentStates = new Map(snapshot.componentStates.map(([key, state]) => [key, { ...state, connections: { ...state.connections } }]));
+    this.scheduledUpdates = snapshot.scheduledUpdates.map(update => ({ ...update }));
+    this.pendingUpdates = new Set(snapshot.pendingUpdates);
+    this.torchBurnout = new Map(snapshot.torchBurnout.map(([key, entry]) => [key, { toggleTicks: [...entry.toggleTicks] }]));
   }
 
   /**

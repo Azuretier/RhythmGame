@@ -927,6 +927,11 @@
     "shop": "Tienda"
   },
   "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · Estilo consola",
+      "description": "Juego local no oficial en desarrollo. Explora, mina, construye, fabrica y guarda en el navegador. El segundo jugador se une con un mando.",
+      "players": "1–2 jugadores locales"
+    },
     "title": "Todos los Juegos",
     "subtitle": "Elige tu próxima aventura",
     "vanilla": {

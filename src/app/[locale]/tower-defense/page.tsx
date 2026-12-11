@@ -1,11 +1,9 @@
 import { Metadata } from 'next';
 import TowerDefensePageClient from './TowerDefensePageClient';
-
-const baseUrl = 'https://azuretier.net';
+import { buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const localePrefix = locale === 'ja' ? '' : `/${locale}`;
 
   const titles: Record<string, string> = {
     ja: 'タワーディフェンス | RHYTHMIA - Azuretier',
@@ -23,16 +21,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     fr: 'Mode Défense de Tour. Survivez à 30 vagues en solo ou envoyez des ennemis aux adversaires en multijoueur 2-4 joueurs.',
   };
 
-  return {
+  return buildPageMetadata({
+    locale,
+    path: '/tower-defense',
     title: titles[locale] || titles.en,
     description: descriptions[locale] || descriptions.en,
-    openGraph: {
-      title: titles[locale] || titles.en,
-      description: descriptions[locale] || descriptions.en,
-      url: `${baseUrl}${localePrefix}/tower-defense`,
-      images: [{ url: `${baseUrl}/rhythmia.png`, width: 1200, height: 630 }],
-    },
-  };
+  });
 }
 
 export default function TowerDefensePage() {

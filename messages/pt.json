@@ -1,4 +1,11 @@
 {
+  "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · Estilo console",
+      "description": "Jogo local não oficial em desenvolvimento. Explore, extraia recursos, construa, crie itens e salve no navegador. O segundo jogador entra com um controle.",
+      "players": "1–2 jogadores locais"
+    }
+  },
   "lobby": {
     "loading": "CARREGANDO",
     "selectServer": "SELECIONAR MODO",

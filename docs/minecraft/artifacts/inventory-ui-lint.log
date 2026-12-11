@@ -1,0 +1,4 @@
+Recorded command: npx eslint src/components/minecraft-console src/lib/minecraft-console src/lib/minecraft-switch/crafting/crafting-engine.ts src/lib/minecraft-switch/inventory.ts
+Exit code: 0
+Command produced no diagnostics.
+Full npm run lint also exited 0 with 24 pre-existing warnings elsewhere.

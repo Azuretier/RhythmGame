@@ -1,0 +1,17 @@
+{
+  "restored": [
+    {
+      "name": "robots.txt",
+      "changedByPostbuild": false,
+      "originalSha256": "FB08B5DD8729707859990DB833572E53A2FFB443730207CBE0B00D36A420A71E",
+      "restoredSha256": "FB08B5DD8729707859990DB833572E53A2FFB443730207CBE0B00D36A420A71E"
+    },
+    {
+      "name": "sitemap.xml",
+      "changedByPostbuild": true,
+      "originalSha256": "0F0DB79D28E99D019672DEEB042023198A22804FE469A3A2186F25B21B0D04F1",
+      "restoredSha256": "0F0DB79D28E99D019672DEEB042023198A22804FE469A3A2186F25B21B0D04F1"
+    }
+  ],
+  "newGeneratedFiles": []
+}

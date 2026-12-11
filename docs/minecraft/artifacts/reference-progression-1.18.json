@@ -1,0 +1,23 @@
+{
+  "target": "Minecraft Java Edition 1.18 initial release",
+  "source": "Official server.jar 3cf24a8694aca6267883b17d934efacc5e44440d; source URLs and verified hashes in reference-survival-1.18.json",
+  "method": "Read built-in data JSON from the verified server archive. This file expresses selected factual recipe and loot rules rather than redistributing whole loot tables.",
+  "flintAndSteel": { "path": "data/minecraft/recipes/flint_and_steel.json", "type": "shapeless", "inputs": ["iron_ingot", "flint"], "result": "flint_and_steel", "count": 1 },
+  "gravel": { "path": "data/minecraft/loot_tables/blocks/gravel.json", "silkTouch": "gravel", "flintChanceByFortune": [0.1, 0.14285715, 0.25, 1.0], "otherwise": "gravel" },
+  "oakLeaves": {
+    "paths": ["data/minecraft/loot_tables/blocks/oak_leaves.json", "data/minecraft/loot_tables/blocks/dark_oak_leaves.json"],
+    "shearsOrSilkTouch": "leaf block only",
+    "independentRolls": true,
+    "saplingChanceByFortune": [0.05, 0.0625, 0.083333336, 0.1],
+    "stickChanceByFortune": [0.02, 0.022222223, 0.025, 0.033333335, 0.1],
+    "stickCount": [1, 2],
+    "appleChanceByFortune": [0.005, 0.0055555557, 0.00625, 0.008333334, 0.025]
+  },
+  "animals": {
+    "paths": ["data/minecraft/loot_tables/entities/cow.json", "data/minecraft/loot_tables/entities/pig.json", "data/minecraft/loot_tables/entities/chicken.json", "data/minecraft/loot_tables/entities/sheep.json", "data/minecraft/loot_tables/entities/sheep/white.json"],
+    "baseAdultDrops": { "cow": { "beef": [1, 3], "leather": [0, 2] }, "pig": { "porkchop": [1, 3] }, "chicken": { "chicken": [1, 1], "feather": [0, 2] }, "sheep": { "mutton": [1, 2] } },
+    "meatCookedWhenOnFire": true,
+    "whiteSheepVariant": "One white wool entry plus the base sheep meat table; not two wool entries."
+  },
+  "limitations": "No validation of explosion decay, complete Fortune/Looting distribution, other leaf species, automatic leaf decay, wool color/shearing AI or all loot tables. Runtime item identifiers for uncooked meats use a raw_ prefix."
+}

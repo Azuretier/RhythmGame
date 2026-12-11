@@ -1,0 +1,22 @@
+{
+  "source": "Ordinary browser backup download",
+  "world": "検証 Survival 118",
+  "seed": "console-survival-118",
+  "schemaVersion": 1,
+  "generatorVersion": "azuret-java118-v1",
+  "mode": "survival",
+  "difficulty": "normal",
+  "position": {
+    "x": 0.5,
+    "y": 95,
+    "z": -0.9030250000000001,
+    "yaw": -0.6999999999999998,
+    "pitch": -0.6000000000000001
+  },
+  "edits": 2054,
+  "entities": 10,
+  "facilityCount": 0,
+  "time": 1790,
+  "bytes": 258599,
+  "claim": "Download and JSON inspection only; does not establish browser reload equality"
+}

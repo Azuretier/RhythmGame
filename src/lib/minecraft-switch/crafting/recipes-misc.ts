@@ -194,9 +194,8 @@ export const MISC_RECIPES: CraftingRecipe[] = [
   },
   {
     id: 'netherite_ingot',
-    type: 'shaped',
-    pattern: ['SSSS', 'GGGG'],
-    key: { 'S': 'netherite_scrap', 'G': 'gold_ingot' },
+    type: 'shapeless',
+    ingredients: ['netherite_scrap', 'netherite_scrap', 'netherite_scrap', 'netherite_scrap', 'gold_ingot', 'gold_ingot', 'gold_ingot', 'gold_ingot'],
     result: 'netherite_ingot',
     resultCount: 1,
     category: 'misc',

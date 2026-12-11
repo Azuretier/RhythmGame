@@ -1,0 +1,134 @@
+[
+  {
+    "label": "northward walking and jumping",
+    "metrics": {
+      "elapsedSeconds": 107,
+      "activeSeconds": 94,
+      "frames": 10329,
+      "meanMs": 9.12,
+      "p95Ms": 53,
+      "maxMs": 2036,
+      "slowFrames": 568,
+      "droppedSimulationMs": 7502,
+      "maxTickMs": 103,
+      "maxDrawMs": 102,
+      "chunks": 47,
+      "geometries": 112,
+      "triangles": 99084,
+      "maxMeshMs": 155,
+      "maxGenerationMs": 26,
+      "heapMB": 214,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  {
+    "label": "mined shaft and built plank pillar to surface",
+    "metrics": {
+      "elapsedSeconds": 252,
+      "activeSeconds": 239,
+      "frames": 16192,
+      "meanMs": 14.79,
+      "p95Ms": 67,
+      "maxMs": 2736,
+      "slowFrames": 2182,
+      "droppedSimulationMs": 22031,
+      "maxTickMs": 103,
+      "maxDrawMs": 102,
+      "chunks": 49,
+      "geometries": 145,
+      "triangles": 200212,
+      "maxMeshMs": 203,
+      "maxGenerationMs": 26,
+      "heapMB": 514,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  {
+    "label": "underground mining at y58",
+    "metrics": {
+      "elapsedSeconds": 344,
+      "activeSeconds": 331,
+      "frames": 20735,
+      "meanMs": 15.98,
+      "p95Ms": 80,
+      "maxMs": 2794,
+      "slowFrames": 2984,
+      "droppedSimulationMs": 31164,
+      "maxTickMs": 128,
+      "maxDrawMs": 102,
+      "chunks": 49,
+      "geometries": 160,
+      "triangles": 225822,
+      "maxMeshMs": 266,
+      "maxGenerationMs": 26,
+      "heapMB": 309,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  {
+    "label": "second mined shaft and plank return at y72",
+    "metrics": {
+      "elapsedSeconds": 532,
+      "activeSeconds": 520,
+      "frames": 47571,
+      "meanMs": 10.92,
+      "p95Ms": 47,
+      "maxMs": 2794,
+      "slowFrames": 4067,
+      "droppedSimulationMs": 45495,
+      "maxTickMs": 128,
+      "maxDrawMs": 102,
+      "chunks": 49,
+      "geometries": 154,
+      "triangles": 132280,
+      "maxMeshMs": 266,
+      "maxGenerationMs": 26,
+      "heapMB": 161,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  {
+    "label": "return toward south slope",
+    "metrics": {
+      "elapsedSeconds": 602,
+      "activeSeconds": 590,
+      "frames": 59191,
+      "meanMs": 9.96,
+      "p95Ms": 8,
+      "maxMs": 2794,
+      "slowFrames": 4334,
+      "droppedSimulationMs": 53891,
+      "maxTickMs": 128,
+      "maxDrawMs": 102,
+      "chunks": 42,
+      "geometries": 194,
+      "triangles": 146494,
+      "maxMeshMs": 266,
+      "maxGenerationMs": 46,
+      "heapMB": 632,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  {
+    "label": "final 613 active seconds with new underground chest",
+    "metrics": {
+      "elapsedSeconds": 649,
+      "activeSeconds": 614,
+      "frames": 61774,
+      "meanMs": 9.94,
+      "p95Ms": 9,
+      "maxMs": 2794,
+      "slowFrames": 4489,
+      "droppedSimulationMs": 53891,
+      "maxTickMs": 128,
+      "maxDrawMs": 102,
+      "chunks": 49,
+      "geometries": 198,
+      "triangles": 173582,
+      "maxMeshMs": 266,
+      "maxGenerationMs": 46,
+      "heapMB": 109,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  }
+]

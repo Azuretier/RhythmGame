@@ -1,4 +1,11 @@
 {
+  "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · Styl konsolowy",
+      "description": "Nieoficjalna gra lokalna w rozwoju. Odkrywaj, wydobywaj, buduj, twórz przedmioty i zapisuj w przeglądarce. Drugi gracz dołącza za pomocą pada.",
+      "players": "1–2 graczy lokalnie"
+    }
+  },
   "lobby": {
     "loading": "ŁADOWANIE",
     "selectServer": "WYBIERZ TRYB",

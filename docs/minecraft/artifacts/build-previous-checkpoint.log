@@ -1,0 +1,83 @@
+
+> azuret.net@0.1.0 build
+> next build
+
+▲ Next.js 16.1.6 (Turbopack)
+- Environments: .env.local
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+✓ Compiled successfully in 21.3s
+  Running TypeScript ...
+  Collecting page data using 19 workers ...
+[Shop] STRIPE_SECRET_KEY is not set
+[Shop] STRIPE_SECRET_KEY is not set
+  Generating static pages using 19 workers (0/528) ...
+  Generating static pages using 19 workers (132/528) 
+  Generating static pages using 19 workers (264/528) 
+  Generating static pages using 19 workers (396/528) 
+✓ Generating static pages using 19 workers (528/528) in 747.9ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /_not-found
+├ ƒ /[locale]
+├ ƒ /[locale]/admin/dashboard
+├ ƒ /[locale]/arena
+├ ƒ /[locale]/chapter
+├ ƒ /[locale]/echoes
+├ ƒ /[locale]/games
+├ ƒ /[locale]/inventory
+├ ƒ /[locale]/loyalty
+├ ƒ /[locale]/minecraft
+├ ƒ /[locale]/minecraft-board
+├ ƒ /[locale]/minecraft-world
+├ ƒ /[locale]/minecraft/play
+├ ƒ /[locale]/settings
+├ ƒ /[locale]/shop
+├ ƒ /[locale]/stories
+├ ƒ /[locale]/t99
+├ ƒ /[locale]/tetris-99
+├ ƒ /[locale]/tower-defense
+├ ƒ /[locale]/updates
+├ ƒ /[locale]/wiki
+├ ƒ /api/analytics/dashboard
+├ ƒ /api/for-you
+├ ƒ /api/marketing/generate
+├ ƒ /api/marketing/stats
+├ ƒ /api/shop/catalog
+├ ƒ /api/shop/checkout
+├ ƒ /api/shop/purchases
+├ ƒ /api/shop/webhook
+├ ƒ /api/site-entry
+├ ○ /blog
+├ ○ /opengraph-image.png
+├ ○ /shader-demo
+├ ○ /sns-widgets
+└ ○ /sunphase
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+> azuret.net@0.1.0 postbuild
+> next-sitemap
+
+✨ [next-sitemap] Loading next-sitemap config: file:///D:/-/GitHub/azuretier.net/next-sitemap.config.js
+✅ [next-sitemap] Generation completed
+┌───────────────┬────────┐
+│ (index)       │ Values │
+├───────────────┼────────┤
+│ indexSitemaps │ 0      │
+│ sitemaps      │ 1      │
+└───────────────┴────────┘
+-----------------------------------------------------
+ SITEMAPS 
+-----------------------------------------------------
+
+   ○ https://azuretier.net/sitemap.xml
+
+

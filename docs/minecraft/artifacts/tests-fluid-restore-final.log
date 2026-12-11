@@ -1,0 +1,16 @@
+
+ RUN  v4.0.18 D:/-/GitHub/azuretier.net
+
+ ✓ src/lib/minecraft-switch/__tests__/browser-save-validation.test.ts (19 tests) 14ms
+ ✓ src/lib/minecraft-console/__tests__/world-systems.test.ts (10 tests) 148ms
+stdout | src/lib/minecraft-switch/__tests__/fluid-scheduling.test.ts > bounded fluid scheduling > restores its own exploration-sized queue accepted by persistence, including parked negative chunks
+Fluid exploration-size round trip { scheduledBefore: 100001, scheduledAfter: 100001, currentTick: 8 }
+
+ ✓ src/lib/minecraft-switch/__tests__/fluid-scheduling.test.ts (14 tests) 295ms
+
+ Test Files  3 passed (3)
+      Tests  43 passed (43)
+   Start at  12:13:06
+   Duration  872ms (transform 571ms, setup 0ms, import 748ms, tests 457ms, environment 0ms)
+
+Command: npx vitest run fluid-scheduling browser-save-validation world-systems; exit code: 0

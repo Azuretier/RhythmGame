@@ -1,0 +1,5 @@
+
+> azuret.net@0.1.0 dev
+> ts-node --project tsconfig.server.json server.ts
+
+> Ready on http://localhost:3006

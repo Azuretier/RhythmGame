@@ -1361,6 +1361,11 @@
     "shop": "Shop"
   },
   "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · Console style",
+      "description": "Unofficial local game in development. Explore, mine, build, craft and save in your browser. A second player joins with a gamepad.",
+      "players": "1–2 local players"
+    },
     "title": "All Games",
     "subtitle": "Choose your next adventure",
     "vanilla": {

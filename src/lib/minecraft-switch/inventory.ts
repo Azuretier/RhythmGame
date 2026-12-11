@@ -70,6 +70,8 @@ const STACK_1_ITEMS = new Set([
   'saddle', 'iron_horse_armor', 'golden_horse_armor', 'diamond_horse_armor',
   'map', 'filled_map', 'compass', 'clock',
   'bed',
+  // 1.18 nutrition data resolves to minecraft-data's pc/1.17 foods registry.
+  'mushroom_stew', 'rabbit_stew', 'beetroot_soup', 'suspicious_stew',
 ]);
 
 /** Items that stack to 16. */
@@ -86,9 +88,37 @@ const STACK_16_ITEMS = new Set([
  * Some items (ender pearl, snowball, egg) stack to 16.
  */
 export function getMaxStackSize(itemId: string): number {
+  if (/^(wooden|stone|iron|golden|diamond|netherite)_(pickaxe|axe|shovel|hoe|sword)$/.test(itemId)) return 1;
+  if (itemId.endsWith('_bed') || itemId.endsWith('_boat') || itemId.startsWith('music_disc_')) return 1;
+  if (itemId.endsWith('_sign') || itemId.endsWith('_banner')) return 16;
   if (STACK_1_ITEMS.has(itemId)) return 1;
   if (STACK_16_ITEMS.has(itemId)) return 16;
   return 64;
+}
+
+/** Detached copies prevent UI cursors and save snapshots mutating stored stacks. */
+export function cloneInventorySlot<T extends InventorySlot | null>(slot: T): T {
+  return slot === null ? slot : structuredClone(slot);
+}
+
+function stableMetadata(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableMetadata).join(',')}]`;
+  if (value && typeof value === 'object') {
+    return `{${Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([key, entry]) => `${JSON.stringify(key)}:${stableMetadata(entry)}`).join(',')}}`;
+  }
+  return JSON.stringify(value) ?? 'null';
+}
+
+export function canStackItems(a: InventorySlot, b: InventorySlot): boolean {
+  return a.item === b.item && a.durability === b.durability
+    && stableMetadata(a.enchantments ?? []) === stableMetadata(b.enchantments ?? [])
+    && stableMetadata(a.nbt ?? {}) === stableMetadata(b.nbt ?? {});
+}
+
+function assertSlot(slot: InventorySlot | null): void {
+  if (slot && (!slot.item || !Number.isInteger(slot.count) || slot.count <= 0 || slot.count > getMaxStackSize(slot.item))) {
+    throw new Error('Invalid inventory stack');
+  }
 }
 
 // =============================================================================
@@ -116,7 +146,7 @@ function parseTierFromItemId(itemId: string): MaterialTier {
 }
 
 /** Get the durability for common tool/armor item IDs. */
-function getDefaultDurability(itemId: string): number {
+export function getDefaultDurability(itemId: string): number {
   const tier = parseTierFromItemId(itemId);
   const config = MATERIAL_TIER_CONFIG[tier];
 
@@ -223,15 +253,16 @@ export class InventoryManager {
    */
   getSlot(index: number): InventorySlot | null {
     if (index < 0 || index >= MAIN_SLOTS) return null;
-    return this.main[index] ? { ...this.main[index]! } : null;
+    return cloneInventorySlot(this.main[index] ?? null);
   }
 
   /**
    * Directly set a main inventory slot (for server sync).
    */
   setSlot(index: number, item: InventorySlot | null): void {
-    if (index < 0 || index >= MAIN_SLOTS) return;
-    this.main[index] = item ? { ...item } : null;
+    if (!Number.isInteger(index) || index < 0 || index >= MAIN_SLOTS) return;
+    assertSlot(item);
+    this.main[index] = cloneInventorySlot(item);
   }
 
   /**
@@ -245,7 +276,7 @@ export class InventoryManager {
    * Set the currently selected hotbar slot (0-8, typically from scroll wheel).
    */
   setHotbarSlot(index: number): void {
-    if (index < 0 || index >= HOTBAR_SIZE) return;
+    if (!Number.isInteger(index) || index < 0 || index >= HOTBAR_SIZE) return;
     this.selectedHotbarSlot = index;
   }
 
@@ -262,7 +293,7 @@ export class InventoryManager {
   getArmorSlot(slotOrIndex: ArmorSlot | number): InventorySlot | null {
     const index = typeof slotOrIndex === 'number' ? slotOrIndex : ARMOR_SLOT_MAP[slotOrIndex];
     if (index < 0 || index >= ARMOR_SLOTS) return null;
-    return this.armor[index] ? { ...this.armor[index]! } : null;
+    return cloneInventorySlot(this.armor[index] ?? null);
   }
 
   /**
@@ -271,21 +302,23 @@ export class InventoryManager {
   setArmorSlot(slotOrIndex: ArmorSlot | number, item: InventorySlot | null): void {
     const index = typeof slotOrIndex === 'number' ? slotOrIndex : ARMOR_SLOT_MAP[slotOrIndex];
     if (index < 0 || index >= ARMOR_SLOTS) return;
-    this.armor[index] = item ? { ...item } : null;
+    assertSlot(item);
+    this.armor[index] = cloneInventorySlot(item);
   }
 
   /**
    * Get the offhand slot contents.
    */
   getOffhand(): InventorySlot | null {
-    return this.offhand ? { ...this.offhand } : null;
+    return cloneInventorySlot(this.offhand);
   }
 
   /**
    * Set the offhand slot directly.
    */
   setOffhand(item: InventorySlot | null): void {
-    this.offhand = item ? { ...item } : null;
+    assertSlot(item);
+    this.offhand = cloneInventorySlot(item);
   }
 
   /**
@@ -293,7 +326,7 @@ export class InventoryManager {
    */
   getCraftingGridSlot(index: number): InventorySlot | null {
     if (index < 0 || index >= CRAFTING_GRID_SLOTS) return null;
-    return this.craftingGrid[index] ? { ...this.craftingGrid[index]! } : null;
+    return cloneInventorySlot(this.craftingGrid[index] ?? null);
   }
 
   /**
@@ -301,21 +334,23 @@ export class InventoryManager {
    */
   setCraftingGridSlot(index: number, item: InventorySlot | null): void {
     if (index < 0 || index >= CRAFTING_GRID_SLOTS) return;
-    this.craftingGrid[index] = item ? { ...item } : null;
+    assertSlot(item);
+    this.craftingGrid[index] = cloneInventorySlot(item);
   }
 
   /**
    * Get the crafting output slot.
    */
   getCraftingOutput(): InventorySlot | null {
-    return this.craftingOutput ? { ...this.craftingOutput } : null;
+    return cloneInventorySlot(this.craftingOutput);
   }
 
   /**
    * Set the crafting output slot.
    */
   setCraftingOutput(item: InventorySlot | null): void {
-    this.craftingOutput = item ? { ...item } : null;
+    assertSlot(item);
+    this.craftingOutput = cloneInventorySlot(item);
   }
 
   // ==========================================================================
@@ -332,50 +367,31 @@ export class InventoryManager {
    * @returns The number of items that could not fit (remainder).
    */
   addItem(itemId: string, count: number, nbt?: Record<string, unknown>): number {
-    let remaining = count;
-    const maxStack = getMaxStackSize(itemId);
     const durability = getDefaultDurability(itemId);
+    return this.addStack({ item: itemId, count, ...(durability > 0 ? { durability } : {}), ...(nbt ? { nbt } : {}) });
+  }
 
-    // Phase 1: Stack onto existing matching stacks
+  /** Add an existing stack without resetting its durability or enchantments. */
+  addStack(item: InventorySlot): number {
+    if (!Number.isInteger(item.count) || item.count <= 0) return 0;
+    const source = cloneInventorySlot(item);
+    const maxStack = getMaxStackSize(source.item);
+    let remaining = source.count;
+    for (const slot of this.main) {
+      if (slot && canStackItems(slot, source) && slot.count < maxStack) {
+        const count = Math.min(remaining, maxStack - slot.count);
+        slot.count += count;
+        remaining -= count;
+        if (remaining === 0) return 0;
+      }
+    }
     for (let i = 0; i < MAIN_SLOTS && remaining > 0; i++) {
-      const slot = this.main[i];
-      if (slot && slot.item === itemId && slot.count < maxStack) {
-        const spaceAvailable = maxStack - slot.count;
-        const toAdd = Math.min(remaining, spaceAvailable);
-        slot.count += toAdd;
-        remaining -= toAdd;
+      if (this.main[i] === null) {
+        const count = Math.min(remaining, maxStack);
+        this.main[i] = { ...cloneInventorySlot(source), count };
+        remaining -= count;
       }
     }
-
-    // Phase 2: Fill empty slots (hotbar first, then main inventory)
-    // Hotbar slots (0-8) first
-    for (let i = 0; i < HOTBAR_SIZE && remaining > 0; i++) {
-      if (!this.main[i]) {
-        const toAdd = Math.min(remaining, maxStack);
-        this.main[i] = {
-          item: itemId,
-          count: toAdd,
-          ...(durability > 0 ? { durability } : {}),
-          ...(nbt ? { nbt } : {}),
-        };
-        remaining -= toAdd;
-      }
-    }
-
-    // Main inventory slots (9-35)
-    for (let i = HOTBAR_SIZE; i < MAIN_SLOTS && remaining > 0; i++) {
-      if (!this.main[i]) {
-        const toAdd = Math.min(remaining, maxStack);
-        this.main[i] = {
-          item: itemId,
-          count: toAdd,
-          ...(durability > 0 ? { durability } : {}),
-          ...(nbt ? { nbt } : {}),
-        };
-        remaining -= toAdd;
-      }
-    }
-
     return remaining;
   }
 
@@ -387,6 +403,7 @@ export class InventoryManager {
    * @returns The number of items actually removed.
    */
   removeItem(slot: number, count: number): number {
+    if (!Number.isInteger(count) || count <= 0) return 0;
     if (slot < 0 || slot >= MAIN_SLOTS) return 0;
     const slotData = this.main[slot];
     if (!slotData) return 0;
@@ -425,7 +442,7 @@ export class InventoryManager {
     }
 
     // If same item type, try to merge
-    if (fromItem.item === toItem.item) {
+    if (canStackItems(fromItem, toItem)) {
       const maxStack = getMaxStackSize(fromItem.item);
       const spaceAvailable = maxStack - toItem.count;
 
@@ -456,7 +473,7 @@ export class InventoryManager {
   splitStack(slot: number): InventorySlot | null {
     if (slot < 0 || slot >= MAIN_SLOTS) return null;
     const slotData = this.main[slot];
-    if (!slotData || slotData.count <= 1) return null;
+    if (!slotData) return null;
 
     const takeCount = Math.ceil(slotData.count / 2);
     const pickedUp: InventorySlot = {
@@ -522,7 +539,7 @@ export class InventoryManager {
     // First pass: try to stack with existing items
     for (let i = rangeStart; i < rangeEnd && remaining > 0; i++) {
       const target = this.main[i];
-      if (target && target.item === item.item && target.count < maxStack) {
+      if (target && canStackItems(target, item) && target.count < maxStack) {
         const space = maxStack - target.count;
         const toMove = Math.min(remaining, space);
         target.count += toMove;
@@ -671,6 +688,7 @@ export class InventoryManager {
    * @param amount - Durability points to subtract from each armor piece.
    */
   damageArmor(amount: number): void {
+    if (!Number.isInteger(amount) || amount <= 0) return;
     for (let i = 0; i < ARMOR_SLOTS; i++) {
       const armorItem = this.armor[i];
       if (!armorItem || armorItem.durability === undefined) continue;
@@ -695,6 +713,7 @@ export class InventoryManager {
    * @returns True if the tool broke (durability reached 0).
    */
   damageTool(slot: number, amount: number): boolean {
+    if (!Number.isInteger(amount) || amount <= 0) return false;
     if (slot < 0 || slot >= MAIN_SLOTS) return false;
     const slotData = this.main[slot];
     if (!slotData || slotData.durability === undefined) return false;
@@ -749,11 +768,11 @@ export class InventoryManager {
    */
   serialize(): SerializedInventory {
     return {
-      main: this.main.map(s => s ? { ...s } : null),
-      armor: this.armor.map(s => s ? { ...s } : null),
-      offhand: this.offhand ? { ...this.offhand } : null,
-      craftingGrid: this.craftingGrid.map(s => s ? { ...s } : null),
-      craftingOutput: this.craftingOutput ? { ...this.craftingOutput } : null,
+      main: this.main.map(s => cloneInventorySlot(s)),
+      armor: this.armor.map(s => cloneInventorySlot(s)),
+      offhand: cloneInventorySlot(this.offhand),
+      craftingGrid: this.craftingGrid.map(s => cloneInventorySlot(s)),
+      craftingOutput: cloneInventorySlot(this.craftingOutput),
       selectedHotbarSlot: this.selectedHotbarSlot,
     };
   }
@@ -762,26 +781,32 @@ export class InventoryManager {
    * Restore inventory state from a serialized format.
    */
   deserialize(data: SerializedInventory): void {
+    if (!data || data.main?.length !== MAIN_SLOTS || data.armor?.length !== ARMOR_SLOTS
+      || data.craftingGrid?.length !== CRAFTING_GRID_SLOTS || !Number.isInteger(data.selectedHotbarSlot)
+      || data.selectedHotbarSlot < 0 || data.selectedHotbarSlot >= HOTBAR_SIZE) {
+      throw new Error('Invalid inventory save');
+    }
+    for (const slot of [...data.main, ...data.armor, ...data.craftingGrid, data.offhand, data.craftingOutput]) assertSlot(slot);
     // Restore main inventory
     if (data.main && data.main.length === MAIN_SLOTS) {
-      this.main = data.main.map(s => s ? { ...s } : null);
+      this.main = data.main.map(s => cloneInventorySlot(s));
     }
 
     // Restore armor
     if (data.armor && data.armor.length === ARMOR_SLOTS) {
-      this.armor = data.armor.map(s => s ? { ...s } : null);
+      this.armor = data.armor.map(s => cloneInventorySlot(s));
     }
 
     // Restore offhand
-    this.offhand = data.offhand ? { ...data.offhand } : null;
+    this.offhand = cloneInventorySlot(data.offhand);
 
     // Restore crafting grid
     if (data.craftingGrid && data.craftingGrid.length === CRAFTING_GRID_SLOTS) {
-      this.craftingGrid = data.craftingGrid.map(s => s ? { ...s } : null);
+      this.craftingGrid = data.craftingGrid.map(s => cloneInventorySlot(s));
     }
 
     // Restore crafting output
-    this.craftingOutput = data.craftingOutput ? { ...data.craftingOutput } : null;
+    this.craftingOutput = cloneInventorySlot(data.craftingOutput);
 
     // Restore hotbar selection
     if (typeof data.selectedHotbarSlot === 'number' &&
@@ -830,7 +855,7 @@ export class InventoryManager {
       return;
     }
 
-    if (fromItem.item === toItem.item) {
+    if (canStackItems(fromItem, toItem)) {
       // Same item — merge
       const maxStack = getMaxStackSize(fromItem.item);
       const space = maxStack - toItem.count;
@@ -872,7 +897,7 @@ export class InventoryManager {
     // Phase 1: Stack onto existing matching items in container
     for (let i = 0; i < container.size && remaining > 0; i++) {
       const target = container.getSlot(i);
-      if (target && target.item === item.item && target.count < maxStack) {
+      if (target && canStackItems(target, item) && target.count < maxStack) {
         const space = maxStack - target.count;
         const toMove = Math.min(remaining, space);
         target.count += toMove;
@@ -936,6 +961,7 @@ export class InventoryManager {
    * @returns The number of items actually consumed.
    */
   consumeItem(itemId: string, count: number): number {
+    if (!Number.isInteger(count) || count <= 0) return 0;
     let remaining = count;
 
     for (let i = 0; i < MAIN_SLOTS && remaining > 0; i++) {
@@ -1004,21 +1030,21 @@ export class InventoryManager {
    * Get the hotbar contents as an array (convenience for HUD rendering).
    */
   getHotbarContents(): (InventorySlot | null)[] {
-    return this.main.slice(0, HOTBAR_SIZE).map(s => s ? { ...s } : null);
+    return this.main.slice(0, HOTBAR_SIZE).map(s => cloneInventorySlot(s));
   }
 
   /**
    * Get all armor contents as an array (convenience for HUD rendering).
    */
   getArmorContents(): (InventorySlot | null)[] {
-    return this.armor.map(s => s ? { ...s } : null);
+    return this.armor.map(s => cloneInventorySlot(s));
   }
 
   /**
    * Get the crafting grid contents as an array.
    */
   getCraftingGridContents(): (InventorySlot | null)[] {
-    return this.craftingGrid.map(s => s ? { ...s } : null);
+    return this.craftingGrid.map(s => cloneInventorySlot(s));
   }
 
   /**
@@ -1029,7 +1055,7 @@ export class InventoryManager {
     for (let i = 0; i < CRAFTING_GRID_SLOTS; i++) {
       const item = this.craftingGrid[i];
       if (item) {
-        const leftover = this.addItem(item.item, item.count, item.nbt);
+        const leftover = this.addStack(item);
         // If inventory is full, items are lost (should be dropped as entities)
         this.craftingGrid[i] = null;
         if (leftover > 0) {

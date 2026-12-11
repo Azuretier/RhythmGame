@@ -29,6 +29,23 @@ function logFaces(topBottom: number, side: number) { return { top: topBottom, bo
  * Maps each block ID from the Block enum to { top, bottom, side } texture indices.
  */
 export const BLOCK_FACE_TEXTURES: Record<number, { top: number; bottom: number; side: number }> = {
+  // Procedural atlas approximations; these are not official Minecraft textures.
+  [Block.Deepslate]: allFaces(TEX.BASALT_SIDE),
+  [Block.CobbledDeepslate]: allFaces(TEX.BLACKSTONE),
+  [Block.CopperOre]: allFaces(TEX.IRON_ORE),
+  [Block.DeepslateCoalOre]: allFaces(TEX.COAL_ORE),
+  [Block.DeepslateIronOre]: allFaces(TEX.IRON_ORE),
+  [Block.DeepslateCopperOre]: allFaces(TEX.IRON_ORE),
+  [Block.DeepslateGoldOre]: allFaces(TEX.GOLD_ORE),
+  [Block.DeepslateDiamondOre]: allFaces(TEX.DIAMOND_ORE),
+  [Block.DeepslateEmeraldOre]: allFaces(TEX.EMERALD_ORE),
+  [Block.DeepslateLapisOre]: allFaces(TEX.LAPIS_ORE),
+  [Block.DeepslateRedstoneOre]: allFaces(TEX.REDSTONE_ORE),
+  [Block.MossBlock]: allFaces(TEX.GRASS_TOP),
+  [Block.DripstoneBlock]: allFaces(TEX.GRANITE),
+  [Block.PointedDripstone]: allFaces(TEX.GRANITE),
+  [Block.Tuff]: allFaces(TEX.ANDESITE),
+  [Block.PistonHead]: { top: TEX.PISTON_TOP, bottom: TEX.PISTON_BOTTOM, side: TEX.PISTON_SIDE },
   // --- Basic Terrain ---
   [Block.Air]: allFaces(0), // never rendered
   [Block.Stone]: allFaces(TEX.STONE),

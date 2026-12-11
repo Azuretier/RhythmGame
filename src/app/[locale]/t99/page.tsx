@@ -1,11 +1,9 @@
 import { Metadata } from 'next';
 import T99Game from '@/components/t99/T99Game';
-
-const baseUrl = 'https://azuretier.net';
+import { buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const localePrefix = locale === 'ja' ? '' : `/${locale}`;
 
   const titles: Record<string, string> = {
     ja: 'T99 ロワイヤル | Azuretier',
@@ -17,16 +15,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     en: 'A Nintendo Switch inspired 99-player battle royale falling-block mode with targeting, garbage pressure, and simulated rivals.',
   };
 
-  return {
+  return buildPageMetadata({
+    locale,
+    path: '/t99',
     title: titles[locale] || titles.en,
     description: descriptions[locale] || descriptions.en,
-    openGraph: {
-      title: titles[locale] || titles.en,
-      description: descriptions[locale] || descriptions.en,
-      url: `${baseUrl}${localePrefix}/t99`,
-      images: [{ url: `${baseUrl}/rhythmia.png`, width: 1200, height: 630 }],
-    },
-  };
+  });
 }
 
 export default function T99Page() {

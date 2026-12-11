@@ -1,11 +1,9 @@
 import { Metadata } from 'next';
 import Tetris99Game from '@/components/tetris99/Tetris99GameProper';
-
-const baseUrl = 'https://azuretier.net';
+import { buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const localePrefix = locale === 'ja' ? '' : `/${locale}`;
 
   const titles: Record<string, string> = {
     ja: 'TETRIS 99 スタイル | RHYTHMIA - Azuretier',
@@ -17,16 +15,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     en: 'A Tetris 99-style battle royale with 98 CPU rivals, badges, targeting modes, and incoming garbage pressure.',
   };
 
-  return {
+  return buildPageMetadata({
+    locale,
+    path: '/tetris-99',
     title: titles[locale] || titles.en,
     description: descriptions[locale] || descriptions.en,
-    openGraph: {
-      title: titles[locale] || titles.en,
-      description: descriptions[locale] || descriptions.en,
-      url: `${baseUrl}${localePrefix}/tetris-99`,
-      images: [{ url: `${baseUrl}/rhythmia.png`, width: 1200, height: 630 }],
-    },
-  };
+  });
 }
 
 export default function Tetris99Page() {

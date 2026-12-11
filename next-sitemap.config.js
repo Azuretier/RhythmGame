@@ -1,82 +1,100 @@
 /** @type {import('next-sitemap').IConfig} */
+const siteUrl = process.env.SITE_URL || 'https://azuretier.net';
+const defaultLocale = 'ja';
+
+const locales = [
+  'ja', 'en', 'th', 'es', 'fr',
+];
+
+const routes = [
+  '/',
+  '/games',
+  '/wiki',
+  '/updates',
+  '/loyalty',
+  '/shop',
+  '/settings',
+  '/inventory',
+  '/arena',
+  '/minecraft',
+  '/minecraft-board',
+  '/minecraft-world',
+  '/tower-defense',
+  '/stories',
+  '/chapter',
+  '/echoes',
+  '/t99',
+  '/tetris-99',
+];
+
+function localizedPath(locale, route) {
+  const cleanRoute = route === '/' ? '' : route;
+  return locale === defaultLocale ? cleanRoute || '/' : `/${locale}${cleanRoute}`;
+}
+
+function priorityFor(route) {
+  if (route === '/') return 1.0;
+  if (route === '/games' || route === '/wiki') return 0.9;
+  if (['/updates', '/tower-defense', '/minecraft', '/minecraft-board', '/minecraft-world'].includes(route)) {
+    return 0.8;
+  }
+  return 0.7;
+}
+
+const localizedRoutes = new Set(
+  locales.flatMap((locale) => routes.map((route) => localizedPath(locale, route))),
+);
+
 module.exports = {
-    // Priority given to environment variable, falling back to the new domain
-    siteUrl: process.env.SITE_URL || 'https://azuretier.net',
-    generateRobotsTxt: true,
-    generateIndexSitemap: false,
-    sitemapSize: 7000,
+  siteUrl,
+  generateRobotsTxt: true,
+  generateIndexSitemap: false,
+  sitemapSize: 7000,
 
-    // Combined exclusions from both files
-    exclude: ['/api/*', '/admin/*', '/images/*', '/*.png', '/*.jpg', '/net*'],
+  exclude: [
+    '/api/*',
+    '/admin/*',
+    '/images/*',
+    '/minecraft/play*',
+    '/*.png',
+    '/*.jpg',
+    '/net*',
+  ],
 
-    // Default values for pages not caught by the transform function
-    changefreq: 'weekly',
-    priority: 0.7,
+  changefreq: 'weekly',
+  priority: 0.7,
 
-    // Additional paths to include — all locale-based routes
-    additionalPaths: async (config) => {
-        const locales = ['', '/en', '/th', '/es', '/fr'];
-        const routes = [
-            '',              // home
-            '/arena',
-            '/minecraft-board',
-            '/stories',
-            '/wiki',
-            '/loyalty',
-            '/updates',
-            '/chapter',
-            '/echoes',
-            '/minecraft-world',
-            '/inventory',
-            '/tower-defense',
-        ];
+  additionalPaths: async () => {
+    const lastmod = new Date().toISOString();
 
-        const paths = [];
-        for (const locale of locales) {
-            for (const route of routes) {
-                const loc = `${locale}${route}` || '/';
-                const isHome = route === '';
-                paths.push({
-                    loc,
-                    changefreq: isHome ? 'daily' : 'weekly',
-                    priority: isHome ? 1.0 : route === '/wiki' ? 0.9 : 0.7,
-                    lastmod: new Date().toISOString(),
-                });
-            }
-        }
-        return paths;
-    },
+    return routes.flatMap((route) =>
+      locales.map((locale) => ({
+        loc: localizedPath(locale, route),
+        changefreq: route === '/' || route === '/updates' ? 'daily' : 'weekly',
+        priority: priorityFor(route),
+        lastmod,
+      })),
+    );
+  },
 
-    // Transform function for i18n and custom priority logic
-    transform: async (config, path) => {
-        // Skip paths that are already handled by additionalPaths
-        const localeRoutes = [
-            '/', '/en', '/th', '/es', '/fr',
-            '/arena', '/minecraft-board', '/stories', '/wiki',
-            '/loyalty', '/updates', '/chapter', '/echoes',
-            '/minecraft-world', '/inventory', '/tower-defense',
-        ];
-        const isLocaleRoute = localeRoutes.some(
-            (r) => path === r || path.match(new RegExp(`^/(en|th|es|fr)${r === '/' ? '$' : r + '$'}`))
-        );
-        if (isLocaleRoute) return null;
+  transform: async (config, path) => {
+    if (localizedRoutes.has(path) || path.includes('/minecraft/play')) return null;
 
-        return {
-            loc: path,
-            changefreq: config.changefreq,
-            priority: config.priority,
-            lastmod: new Date().toISOString(),
-        };
-    },
+    return {
+      loc: path,
+      changefreq: config.changefreq,
+      priority: config.priority,
+      lastmod: new Date().toISOString(),
+    };
+  },
 
-    // Robots.txt policy alignment
-    robotsTxtOptions: {
-        policies: [
-            {
-                userAgent: '*',
-                allow: '/',
-                disallow: ['/api/', '/admin/', '/images/', '/net*'],
-            },
-        ],
-    },
+  robotsTxtOptions: {
+    policies: [
+      {
+        userAgent: '*',
+        allow: '/',
+        disallow: ['/api/', '/admin/', '/images/', '/minecraft/play', '/net*'],
+      },
+    ],
+  },
 };

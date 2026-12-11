@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
+import { routing } from '@/i18n/routing';
 import { ArrowLeft } from 'lucide-react';
 import LocaleSwitcher from '@/components/LocaleSwitcher';
 import { useLayoutConfig } from '@/lib/layout/context';
@@ -26,7 +27,8 @@ export default function GlobalNav() {
   const t = useTranslations('nav');
 
   // Strip locale prefix to get the route path
-  const routePath = pathname.replace(/^\/(en|th|es|fr)/, '') || '/';
+  const localePattern = new RegExp(`^/(${routing.locales.join('|')})(?=/|$)`);
+  const routePath = pathname.replace(localePattern, '') || '/';
 
   // Check if current page is a fullscreen game page
   const isGamePage = GAME_ROUTES.some(

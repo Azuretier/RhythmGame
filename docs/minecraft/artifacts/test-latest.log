@@ -1,0 +1,26 @@
+
+> azuret.net@0.1.0 test
+> vitest run
+
+
+ RUN  v4.0.18 D:/-/GitHub/azuretier.net
+
+ ✓ src/components/tetris99/__tests__/lockdown.test.ts (5 tests) 3ms
+ ✓ src/lib/minecraft-console/__tests__/settings.test.ts (3 tests) 3ms
+ ✓ src/components/rhythmia/__tests__/multiplayer-battle-rules.test.ts (14 tests) 5ms
+ ✓ src/lib/tower-defense/__tests__/ring-engine.test.ts (2 tests) 4ms
+ ✓ src/components/rhythmia/tetris/__tests__/cardEffects.test.ts (58 tests) 21ms
+ ✓ src/lib/minecraft-switch/__tests__/survival-persistence.test.ts (4 tests) 7ms
+ ✓ src/lib/minecraft-console/__tests__/ecosystem.test.ts (7 tests) 10ms
+ ✓ src/lib/minecraft-switch/__tests__/inventory-crafting-save.test.ts (27 tests) 22ms
+ ✓ src/lib/minecraft-console/__tests__/world-systems.test.ts (9 tests) 169ms
+ ✓ src/lib/minecraft-switch/__tests__/world-runtime.test.ts (14 tests) 597ms
+     ✓ generates identical chunks regardless of generation order or gameplay randomness  435ms
+ ✓ src/lib/minecraft-console/__tests__/dimensions-portals.test.ts (10 tests) 544ms
+ ✓ src/lib/minecraft-console/__tests__/session.test.ts (7 tests) 547ms
+
+ Test Files  12 passed (12)
+      Tests  160 passed (160)
+   Start at  10:28:58
+   Duration  1.55s (transform 2.87s, setup 0ms, import 3.83s, tests 1.93s, environment 2ms)
+

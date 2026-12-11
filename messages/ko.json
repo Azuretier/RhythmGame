@@ -1,4 +1,11 @@
 {
+  "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · 콘솔 스타일",
+      "description": "개발 중인 비공식 로컬 게임입니다. 탐험, 채굴, 건축, 제작을 하고 브라우저에 저장하세요. 두 번째 플레이어는 게임패드로 참가합니다.",
+      "players": "로컬 1–2인"
+    }
+  },
   "lobby": {
     "loading": "로딩 중",
     "selectServer": "모드 선택",

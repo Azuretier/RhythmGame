@@ -12,9 +12,9 @@ import {
   BlockId,
   PHYSICS,
   MS_CONFIG,
-  CHUNK_HEIGHT,
 } from '@/types/minecraft-switch';
-import { ChunkedWorld } from '@/lib/minecraft-switch/world-gen/chunk-world';
+import type { BlockWorld } from '@/lib/minecraft-switch/world-gen/java118-world';
+import { getBlockCollisionBoxes } from './block-shapes';
 
 // =============================================================================
 // Types
@@ -132,52 +132,7 @@ const ICE_BLOCKS: ReadonlySet<number> = new Set([
 
 /** Blocks that are non-solid / passable for collision purposes. */
 function isPassableBlock(block: BlockId): boolean {
-  if (block === Block.Air) return true;
-  if (WATER_BLOCKS.has(block)) return true;
-  if (LAVA_BLOCKS.has(block)) return true;
-  if (CLIMBABLE_BLOCKS.has(block)) return true;
-
-  // Plants, flowers, crops, mushrooms, torches, etc.
-  // These are all "cross" or "none" shape blocks
-  if (block === Block.TallGrass) return true;
-  if (block === Block.Fern) return true;
-  if (block === Block.DeadBush) return true;
-  if (block >= Block.Dandelion && block <= Block.RoseBush) return true;
-  if (block === Block.SugarCane) return true;
-  if (block === Block.Wheat) return true;
-  if (block === Block.Carrots) return true;
-  if (block === Block.Potatoes) return true;
-  if (block === Block.Beetroots) return true;
-  if (block === Block.BrownMushroom) return true;
-  if (block === Block.RedMushroom) return true;
-  if (block === Block.NetherWart) return true;
-  if (block === Block.SweetBerryBush) return true;
-  if (block === Block.Torch) return true;
-  if (block === Block.RedstoneTorch) return true;
-  if (block === Block.RedstoneTorch_Wall) return true;
-  if (block === Block.RedstoneDust) return true;
-  if (block === Block.Rail) return true;
-  if (block === Block.PoweredRail) return true;
-  if (block === Block.DetectorRail) return true;
-  if (block === Block.ActivatorRail) return true;
-  if (block === Block.Sign) return true;
-  if (block === Block.WallSign) return true;
-  if (block === Block.SnowLayer) return true;
-  if (block === Block.Cobweb) return true;
-  if (block === Block.Carpet) return true;
-  if (block === Block.LilyPad) return true;
-  if (block === Block.EndRod) return true;
-
-  // Coral plants (not blocks)
-  if (block >= Block.TubeCoral && block <= Block.HornCoral) return true;
-  if (block === Block.Kelp) return true;
-  if (block === Block.SeaGrass) return true;
-  if (block === Block.TallSeaGrass) return true;
-  if (block === Block.SeaPickle) return true;
-
-  // Glass and glass pane are solid for collision
-  // Doors, trapdoors, fence gates — simplified: treat as solid
-  return false;
+  return getBlockCollisionBoxes(block).length === 0;
 }
 
 // =============================================================================
@@ -268,13 +223,13 @@ export class PlayerPhysics {
   private lastGroundZ = 0;
 
   // ---- Dependencies ----
-  private world: ChunkedWorld;
+  private world: BlockWorld;
   private config: PhysicsConfig;
 
   // ---- Cached half-width for AABB ----
   private halfWidth: number;
 
-  constructor(world: ChunkedWorld, configOverrides?: Partial<PhysicsConfig>) {
+  constructor(world: BlockWorld, configOverrides?: Partial<PhysicsConfig>) {
     this.world = world;
     this.config = { ...DEFAULT_CONFIG, ...configOverrides };
     this.halfWidth = this.config.playerWidth / 2;
@@ -292,6 +247,7 @@ export class PlayerPhysics {
    */
   update(dt: number, input: PhysicsInput): void {
     // Clamp dt to avoid physics explosion on lag spikes
+    if (!Number.isFinite(dt) || dt <= 0) return;
     const clampedDt = Math.min(dt, 0.1);
 
     // Update state flags
@@ -338,7 +294,10 @@ export class PlayerPhysics {
     }
 
     // Apply velocity and resolve collisions per-axis
-    this.applyMovementAndCollision(clampedDt);
+    // Sweep with short displacement steps; endpoint-only tests tunnel through
+    // one-block floors when falling near terminal velocity.
+    const subdivisions = Math.max(1, Math.ceil(Math.max(Math.abs(this.vx), Math.abs(this.vy), Math.abs(this.vz)) * clampedDt / 0.2));
+    for (let step = 0; step < subdivisions; step++) this.applyMovementAndCollision(clampedDt / subdivisions);
 
     // Sneak edge clamping — prevent falling off edges when sneaking
     if (this.isSneaking && this.isOnGround) {
@@ -453,8 +412,10 @@ export class PlayerPhysics {
   ): void {
     // Horizontal: set velocity directly (ground) or blend (air)
     if (this.isOnGround) {
-      this.vx = desiredVx;
-      this.vz = desiredVz;
+      if (desiredVx !== 0 || desiredVz !== 0) {
+        this.vx = desiredVx;
+        this.vz = desiredVz;
+      }
     } else {
       // Air control: blend toward desired velocity with reduced authority
       const airAccel = 2.0; // blocks/sec^2 of air control authority
@@ -463,14 +424,14 @@ export class PlayerPhysics {
     }
 
     // Apply ground friction
-    if (this.isOnGround) {
+    if (this.isOnGround && desiredVx === 0 && desiredVz === 0) {
       const friction = this.getGroundFriction();
       // Friction damps velocity each tick: v *= friction^(dt*20)
       // At 20 TPS (dt=0.05), friction applies once per tick
       const frictionFactor = Math.pow(friction, dt * 20);
       this.vx *= frictionFactor;
       this.vz *= frictionFactor;
-    } else {
+    } else if (!this.isOnGround) {
       // Air drag
       const dragFactor = Math.pow(PHYSICS.DRAG, dt * 20);
       this.vx *= dragFactor;
@@ -769,9 +730,10 @@ export class PlayerPhysics {
         // Resolve: snap to top of colliding block
         const resolvedY = this.resolveGroundCollision(newY);
         this.y = resolvedY;
-        this.handleLanding();
-        this.vy = 0;
         this.isOnGround = true;
+        if (this.isFalling) this.fallDistance = Math.max(this.fallDistance, this.fallStartY - this.y);
+        this.handleLanding();
+        if (this.isOnGround) this.vy = 0;
       }
 
       // Additional ground probe: check slightly below feet for edge cases
@@ -802,15 +764,15 @@ export class PlayerPhysics {
     }
 
     // World floor boundary
-    if (this.y < 0) {
+    if (this.world.minY === undefined && this.y < 0) {
       this.y = 0;
       this.vy = 0;
       this.isOnGround = true;
     }
 
     // World ceiling boundary
-    if (this.y + this.config.playerHeight > CHUNK_HEIGHT) {
-      this.y = CHUNK_HEIGHT - this.config.playerHeight;
+    if (this.world.maxY === undefined && this.y + this.config.playerHeight > 256) {
+      this.y = 256 - this.config.playerHeight;
       if (this.vy > 0) this.vy = 0;
     }
   }
@@ -825,7 +787,7 @@ export class PlayerPhysics {
 
     const minBx = Math.floor(x - hw);
     const maxBx = Math.floor(x + hw);
-    const minBy = Math.floor(y);
+    const minBy = Math.floor(y) - 1; // fences extend above their owning block
     const maxBy = Math.floor(y + h - 0.01); // slightly less than full height
     const minBz = Math.floor(z - hw);
     const maxBz = Math.floor(z + hw);
@@ -833,6 +795,9 @@ export class PlayerPhysics {
     for (let bx = minBx; bx <= maxBx; bx++) {
       for (let by = minBy; by <= maxBy; by++) {
         for (let bz = minBz; bz <= maxBz; bz++) {
+          // Unloaded space is a collision barrier, never an invisible hole.
+          if (by >= (this.world.minY ?? 0) && by < (this.world.maxY ?? 256) &&
+            this.world.isBlockLoaded && !this.world.isBlockLoaded(bx, by, bz)) return true;
           const block = this.world.getBlock(bx, by, bz);
           if (!isPassableBlock(block)) {
             // AABB overlap test between player box and block box
@@ -866,46 +831,10 @@ export class PlayerPhysics {
     const pMinZ = pz - hw;
     const pMaxZ = pz + hw;
 
-    // Block AABB (default: full block 1x1x1)
-    const bMinY = by;
-    let bMaxY = by + 1;
-
-    // Slab blocks are half height (bottom half by default)
-    if (this.isSlabBlock(block)) {
-      bMaxY = by + 0.5;
-    }
-
-    // Check overlap on all 3 axes
-    return (
-      pMaxX > bx && pMinX < bx + 1 &&
-      pMaxY > bMinY && pMinY < bMaxY &&
-      pMaxZ > bz && pMinZ < bz + 1
-    );
-  }
-
-  /** Check if a block is a slab type. */
-  private isSlabBlock(block: BlockId): boolean {
-    return (
-      block === Block.OakSlab ||
-      block === Block.SpruceSlab ||
-      block === Block.BirchSlab ||
-      block === Block.JungleSlab ||
-      block === Block.AcaciaSlab ||
-      block === Block.DarkOakSlab ||
-      block === Block.StoneSlab ||
-      block === Block.SandstoneSlab ||
-      block === Block.CobblestoneSlab ||
-      block === Block.BrickSlab ||
-      block === Block.QuartzSlab ||
-      block === Block.StoneBrickSlab ||
-      block === Block.NetherBrickSlab ||
-      block === Block.NetherBrickSlab_ ||
-      block === Block.RedSandstoneSlab ||
-      block === Block.PrismarineSlab ||
-      block === Block.PrismarineBrickSlab ||
-      block === Block.DarkPrismarineSlab ||
-      block === Block.PurpurSlab
-    );
+    return getBlockCollisionBoxes(block, this.world.getBlockState?.(bx, by, bz) ?? 0).some(box =>
+      pMaxX > bx + box[0] && pMinX < bx + box[3] &&
+      pMaxY > by + box[1] && pMinY < by + box[4] &&
+      pMaxZ > bz + box[2] && pMinZ < bz + box[5]);
   }
 
   /**
@@ -925,15 +854,13 @@ export class PlayerPhysics {
     for (let bx = minBx; bx <= maxBx; bx++) {
       for (let bz = minBz; bz <= maxBz; bz++) {
         // Check the block at and just above the foot level
-        for (let by = checkY; by <= checkY + 1; by++) {
+        for (let by = checkY - 1; by <= checkY + 1; by++) {
           const block = this.world.getBlock(bx, by, bz);
           if (!isPassableBlock(block)) {
-            let blockTop = by + 1;
-            if (this.isSlabBlock(block)) {
-              blockTop = by + 0.5;
-            }
-            if (blockTop > highestTop && blockTop <= this.y + this.config.stepHeight + 0.01) {
-              highestTop = blockTop;
+            for (const box of getBlockCollisionBoxes(block, this.world.getBlockState?.(bx, by, bz) ?? 0)) {
+              if (this.x + hw <= bx + box[0] || this.x - hw >= bx + box[3] || this.z + hw <= bz + box[2] || this.z - hw >= bz + box[5]) continue;
+              const blockTop = by + box[4];
+              if (blockTop > highestTop && blockTop <= this.y + this.config.stepHeight + 0.01) highestTop = blockTop;
             }
           }
         }
@@ -1085,7 +1012,7 @@ export class PlayerPhysics {
 
         // Fall damage: (distance - 3) half-hearts
         if (effectiveFall > PHYSICS.FALL_DAMAGE_THRESHOLD) {
-          const damage = Math.floor(
+          const damage = Math.ceil(
             (effectiveFall - PHYSICS.FALL_DAMAGE_THRESHOLD) * PHYSICS.FALL_DAMAGE_PER_BLOCK
           );
           // Expose damage through a callback or event system

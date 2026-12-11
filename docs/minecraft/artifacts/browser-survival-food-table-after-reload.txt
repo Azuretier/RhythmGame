@@ -1,0 +1,186 @@
+- alert
+- generic "Minecraft 3D ワールド"
+- generic: +
+- text: 検証 Survival 118 · survival · overworld
+- text: XYZ -4.7 / 94.0 / 130.3
+- text: 時刻 2014 · clear
+- generic: Crafting Table
+- generic: 素手
+- generic "体力 20": ♥♥♥♥♥♥♥♥♥♥
+- generic "満腹度 19": ◆◆◆◆◆◆◆◆◆◆
+- generic "経験値 1"
+- 'button "ホットバー 1: Dirt ×10"':
+  - generic: "10"
+- 'button "ホットバー 2: Leather ×1"':
+- 'button "ホットバー 3: Raw Beef ×2"':
+  - generic: "2"
+- 'button "ホットバー 4: Oak Sapling ×1"':
+- 'button "ホットバー 5: 空"'
+- 'button "ホットバー 6: Oak Planks ×8"':
+  - generic: "8"
+- 'button "ホットバー 7: Oak Log ×1"':
+- 'button "ホットバー 8: 空"'
+- 'button "ホットバー 9: 空"'
+- status: 30秒ごとに自動保存
+- region "作業台":
+  - heading "作業台" [level=2]
+  - button "戻る" [active]
+  - generic: 装備
+  - 'button "armor 1: 空"'
+  - 'button "armor 2: 空"'
+  - 'button "armor 3: 空"'
+  - 'button "armor 4: 空"'
+  - generic: 左手
+  - 'button "offhand 1: 空"'
+  - heading "持ち物" [level=3]
+  - 'button "main 10: 空"'
+  - 'button "main 11: 空"'
+  - 'button "main 12: 空"'
+  - 'button "main 13: 空"'
+  - 'button "main 14: 空"'
+  - 'button "main 15: 空"'
+  - 'button "main 16: 空"'
+  - 'button "main 17: 空"'
+  - 'button "main 18: 空"'
+  - 'button "main 19: 空"'
+  - 'button "main 20: 空"'
+  - 'button "main 21: 空"'
+  - 'button "main 22: 空"'
+  - 'button "main 23: 空"'
+  - 'button "main 24: 空"'
+  - 'button "main 25: 空"'
+  - 'button "main 26: 空"'
+  - 'button "main 27: 空"'
+  - 'button "main 28: 空"'
+  - 'button "main 29: 空"'
+  - 'button "main 30: 空"'
+  - 'button "main 31: 空"'
+  - 'button "main 32: 空"'
+  - 'button "main 33: 空"'
+  - 'button "main 34: 空"'
+  - 'button "main 35: 空"'
+  - 'button "main 36: 空"'
+  - 'button "main 1: Dirt ×10"':
+    - generic: "10"
+  - 'button "main 2: Leather ×1"':
+  - 'button "main 3: Raw Beef ×2"':
+    - generic: "2"
+  - 'button "main 4: Oak Sapling ×1"':
+  - 'button "main 5: 空"'
+  - 'button "main 6: Oak Planks ×8"':
+    - generic: "8"
+  - 'button "main 7: Oak Log ×1"':
+  - 'button "main 8: 空"'
+  - 'button "main 9: 空"'
+  - generic: "手に持つ:"
+  - text: なし
+  - button "全量を移す（切替）"
+  - paragraph: "右クリック / X: 半分取る・1個置く。閉じると手とクラフト枠の材料を戻します。"
+  - button "カテゴリ式" [pressed]
+  - button "3×3 クラフト"
+  - text: カテゴリ
+  - combobox "カテゴリ":
+    - option "サバイバルの基本" [selected]
+    - option "建築"
+    - option "道具"
+    - option "戦闘"
+    - option "対応レシピ"
+  - button "Oak Planks ×4 Oak Log 1/1":
+    - text: Oak Planks ×4
+    - generic: Oak Log 1/1
+  - button "Spruce Planks ×4 Spruce Log 0/1" [disabled]:
+    - text: Spruce Planks ×4
+    - generic: Spruce Log 0/1
+  - button "Birch Planks ×4 Birch Log 0/1" [disabled]:
+    - text: Birch Planks ×4
+    - generic: Birch Log 0/1
+  - button "Jungle Planks ×4 Jungle Log 0/1" [disabled]:
+    - text: Jungle Planks ×4
+    - generic: Jungle Log 0/1
+  - button "Acacia Planks ×4 Acacia Log 0/1" [disabled]:
+    - text: Acacia Planks ×4
+    - generic: Acacia Log 0/1
+  - button "Dark Oak Planks ×4 Dark Oak Log 0/1" [disabled]:
+    - text: Dark Oak Planks ×4
+    - generic: Dark Oak Log 0/1
+  - button "Stick ×4 Oak Planks 8/2":
+    - text: Stick ×4
+    - generic: Oak Planks 8/2
+  - button "Stick ×4 Spruce Planks 0/2" [disabled]:
+    - text: Stick ×4
+    - generic: Spruce Planks 0/2
+  - button "Stick ×4 Birch Planks 0/2" [disabled]:
+    - text: Stick ×4
+    - generic: Birch Planks 0/2
+  - button "Stick ×4 Jungle Planks 0/2" [disabled]:
+    - text: Stick ×4
+    - generic: Jungle Planks 0/2
+  - button "Stick ×4 Acacia Planks 0/2" [disabled]:
+    - text: Stick ×4
+    - generic: Acacia Planks 0/2
+  - button "Stick ×4 Dark Oak Planks 0/2" [disabled]:
+    - text: Stick ×4
+    - generic: Dark Oak Planks 0/2
+  - button "Torch ×4 Coal 0/1 · Stick 0/1" [disabled]:
+    - text: Torch ×4
+    - generic: Coal 0/1 · Stick 0/1
+  - button "Torch ×4 Charcoal 0/1 · Stick 0/1" [disabled]:
+    - text: Torch ×4
+    - generic: Charcoal 0/1 · Stick 0/1
+  - button "Wooden Pickaxe ×1 Oak Planks 8/3 · Stick 0/2" [disabled]:
+    - text: Wooden Pickaxe ×1
+    - generic: Oak Planks 8/3 · Stick 0/2
+  - button "Wooden Axe ×1 Oak Planks 8/3 · Stick 0/2" [disabled]:
+    - text: Wooden Axe ×1
+    - generic: Oak Planks 8/3 · Stick 0/2
+  - button "Wooden Shovel ×1 Oak Planks 8/1 · Stick 0/2" [disabled]:
+    - text: Wooden Shovel ×1
+    - generic: Oak Planks 8/1 · Stick 0/2
+  - button "Wooden Sword ×1 Oak Planks 8/2 · Stick 0/1" [disabled]:
+    - text: Wooden Sword ×1
+    - generic: Oak Planks 8/2 · Stick 0/1
+  - button "Stone Pickaxe ×1 Cobblestone 0/3 · Stick 0/2" [disabled]:
+    - text: Stone Pickaxe ×1
+    - generic: Cobblestone 0/3 · Stick 0/2
+  - button "Leather Chestplate ×1 Leather 1/8" [disabled]:
+    - text: Leather Chestplate ×1
+    - generic: Leather 1/8
+  - button "Iron Chestplate ×1 Iron Ingot 0/8" [disabled]:
+    - text: Iron Chestplate ×1
+    - generic: Iron Ingot 0/8
+  - button "Golden Chestplate ×1 Gold Ingot 0/8" [disabled]:
+    - text: Golden Chestplate ×1
+    - generic: Gold Ingot 0/8
+  - button "Diamond Chestplate ×1 Diamond 0/8" [disabled]:
+    - text: Diamond Chestplate ×1
+    - generic: Diamond 0/8
+  - button "Crafting Table ×1 Oak Planks 8/4":
+    - text: Crafting Table ×1
+    - generic: Oak Planks 8/4
+  - button "Furnace ×1 Cobblestone 0/8" [disabled]:
+    - text: Furnace ×1
+    - generic: Cobblestone 0/8
+  - button "Blast Furnace ×1 Iron Ingot 0/5 · Furnace 0/1 · Smooth Stone 0/3" [disabled]:
+    - text: Blast Furnace ×1
+    - generic: Iron Ingot 0/5 · Furnace 0/1 · Smooth Stone 0/3
+  - button "Chest ×1 Oak Planks 8/8":
+    - text: Chest ×1
+    - generic: Oak Planks 8/8
+  - button "Trapped Chest ×1 Chest 0/1 · Tripwire Hook 0/1" [disabled]:
+    - text: Trapped Chest ×1
+    - generic: Chest 0/1 · Tripwire Hook 0/1
+  - button "Ender Chest ×1 Obsidian 0/8 · Ender Eye 0/1" [disabled]:
+    - text: Ender Chest ×1
+    - generic: Obsidian 0/8 · Ender Eye 0/1
+  - button "Redstone Torch ×1 Redstone 0/1 · Stick 0/1" [disabled]:
+    - text: Redstone Torch ×1
+    - generic: Redstone 0/1 · Stick 0/1
+  - button "Sticky Piston ×1 Slime Ball 0/1 · Piston 0/1" [disabled]:
+    - text: Sticky Piston ×1
+    - generic: Slime Ball 0/1 · Piston 0/1
+  - button "Bread ×1 Wheat 0/3" [disabled]:
+    - text: Bread ×1
+    - generic: Wheat 0/3
+  - button "Soul Torch ×4 Coal 0/1 · Stick 0/1 · Soul Sand 0/1" [disabled]:
+    - text: Soul Torch ×4
+    - generic: Coal 0/1 · Stick 0/1 · Soul Sand 0/1

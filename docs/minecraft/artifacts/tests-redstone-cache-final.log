@@ -1,0 +1,20 @@
+
+ RUN  v4.0.18 D:/-/GitHub/azuretier.net
+
+stdout | src/lib/minecraft-switch/__tests__/redstone-snapshot.test.ts > sparse redstone persistence > compacts old zero-filled snapshots while keeping powered sources and editable component state
+Redstone legacy-save fixture {
+  entriesBefore: 20001,
+  entriesAfter: 1,
+  jsonBytesBefore: 329141,
+  jsonBytesAfter: 243
+}
+
+ ✓ src/lib/minecraft-switch/__tests__/redstone-snapshot.test.ts (5 tests) 44ms
+ ✓ src/lib/minecraft-console/__tests__/world-systems.test.ts (10 tests) 147ms
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  12:09:15
+   Duration  776ms (transform 309ms, setup 0ms, import 401ms, tests 191ms, environment 0ms)
+
+Command: npx vitest run src/lib/minecraft-switch/__tests__/redstone-snapshot.test.ts src/lib/minecraft-console/__tests__/world-systems.test.ts; exit code: 0

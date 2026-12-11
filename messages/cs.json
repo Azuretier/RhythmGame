@@ -1,4 +1,11 @@
 {
+  "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · Konzolový styl",
+      "description": "Neoficiální místní hra ve vývoji. Prozkoumávejte, těžte, stavte, vyrábějte a ukládejte v prohlížeči. Druhý hráč se připojí s gamepadem.",
+      "players": "1–2 místní hráči"
+    }
+  },
   "lobby": {
     "loading": "NAČÍTÁNÍ",
     "selectServer": "VYBRAT REŽIM",

@@ -9,7 +9,7 @@
 // =============================================================================
 
 import { Block, BlockId, type Dimension } from '@/types/minecraft-switch';
-import { type ChunkedWorld } from './world-gen/chunk-world';
+import { type MutableBlockWorld } from './world-gen/java118-world';
 
 // =============================================================================
 // Constants
@@ -138,6 +138,34 @@ interface FluidUpdate {
   scheduledTick: number;
 }
 
+export interface FluidSnapshot {
+  currentTick: number;
+  updates: FluidUpdate[];
+  flowLevels: [string, number][];
+}
+
+/** The writer and runtime reader share the same content contract. Queue length
+ * grows with explored chunks, so restore must not impose a lower size limit
+ * than persistence. Storage/import resource limits are checked before writing. */
+export function isFluidSnapshot(value: unknown): value is FluidSnapshot {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const snapshot = value as Record<string, unknown>;
+  if (!Number.isSafeInteger(snapshot.currentTick) || (snapshot.currentTick as number) < 0
+    || !Array.isArray(snapshot.updates) || !Array.isArray(snapshot.flowLevels)) return false;
+  return snapshot.updates.every(update => {
+    if (typeof update !== 'object' || update === null || Array.isArray(update)) return false;
+    return Number.isSafeInteger(update.x) && Number.isSafeInteger(update.y) && Number.isSafeInteger(update.z)
+      && Number.isSafeInteger(update.scheduledTick) && update.scheduledTick >= 0;
+  }) && snapshot.flowLevels.every(entry => {
+    if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== 'string'
+      || !/^-?\d+,-?\d+,-?\d+$/.test(entry[0]) || !Number.isInteger(entry[1]) || entry[1] < 0 || entry[1] > 8) return false;
+    const [x, y, z] = entry[0].split(',').map(Number);
+    return Number.isSafeInteger(x) && Number.isSafeInteger(y) && Number.isSafeInteger(z) && entry[0] === `${x},${y},${z}`;
+  });
+}
+
+interface ScheduledFluidUpdate extends FluidUpdate { key: string; order: number }
+
 // =============================================================================
 // FluidSimulator Class
 // =============================================================================
@@ -163,13 +191,16 @@ interface FluidUpdate {
  */
 export class FluidSimulator {
   /** Reference to the world for block access. */
-  private world: ChunkedWorld;
+  private world: MutableBlockWorld;
 
   /** Current dimension (affects lava flow distance). */
   private dimension: Dimension;
 
-  /** Queue of pending fluid updates, sorted by scheduled tick. */
-  private updateQueue: FluidUpdate[] = [];
+  /** Min heap plus one pending update per cell; repeated neighbor changes coalesce. */
+  private updateQueue: ScheduledFluidUpdate[] = [];
+  private scheduled = new Map<string, ScheduledFluidUpdate>();
+  private deferredChunks = new Map<string, ScheduledFluidUpdate[]>();
+  private updateOrder = 0;
 
   /** Current game tick counter. */
   private currentTick: number = 0;
@@ -181,9 +212,38 @@ export class FluidSimulator {
    */
   private flowLevels: Map<string, number> = new Map();
 
-  constructor(world: ChunkedWorld, dimension: Dimension = 'overworld') {
+  constructor(world: MutableBlockWorld, dimension: Dimension = 'overworld') {
     this.world = world;
     this.dimension = dimension;
+  }
+
+  private before(a: ScheduledFluidUpdate, b: ScheduledFluidUpdate): boolean {
+    return a.scheduledTick < b.scheduledTick || (a.scheduledTick === b.scheduledTick && a.order < b.order);
+  }
+
+  private pushUpdate(update: ScheduledFluidUpdate): void {
+    let index = this.updateQueue.length;
+    this.updateQueue.push(update);
+    while (index > 0) {
+      const parent = (index - 1) >> 1;
+      if (!this.before(update, this.updateQueue[parent])) break;
+      this.updateQueue[index] = this.updateQueue[parent]; index = parent;
+    }
+    this.updateQueue[index] = update;
+  }
+
+  private popUpdate(): ScheduledFluidUpdate | undefined {
+    const first = this.updateQueue[0], last = this.updateQueue.pop();
+    if (!last || this.updateQueue.length === 0) return first;
+    let index = 0;
+    while (index * 2 + 1 < this.updateQueue.length) {
+      let child = index * 2 + 1;
+      if (child + 1 < this.updateQueue.length && this.before(this.updateQueue[child + 1], this.updateQueue[child])) child++;
+      if (!this.before(this.updateQueue[child], last)) break;
+      this.updateQueue[index] = this.updateQueue[child]; index = child;
+    }
+    this.updateQueue[index] = last;
+    return first;
   }
 
   // ---------------------------------------------------------------------------
@@ -196,7 +256,12 @@ export class FluidSimulator {
    * (5 ticks for water, 30 ticks for lava).
    */
   scheduleFluidUpdate(x: number, y: number, z: number): void {
+    if (y < (this.world.minY ?? 0) || y >= (this.world.maxY ?? 256)) return;
+    if (this.world.isBlockLoaded && !this.world.isBlockLoaded(x, y, z)) return;
+    const key = `${x},${y},${z}`;
     const block = this.world.getBlock(x, y, z);
+    // Empty/solid cells cannot flow; remove stale levels without enqueuing a no-op.
+    if (!isFluidBlock(block)) { this.flowLevels.delete(key); this.scheduled.delete(key); return; }
     let delay = WATER_TICK_RATE;
 
     if (isLavaBlock(block)) {
@@ -205,13 +270,13 @@ export class FluidSimulator {
 
     const scheduledTick = this.currentTick + delay;
 
-    // Avoid duplicate updates
-    const exists = this.updateQueue.some(
-      u => u.x === x && u.y === y && u.z === z && u.scheduledTick === scheduledTick,
-    );
-    if (exists) return;
-
-    this.updateQueue.push({ x, y, z, scheduledTick });
+    // Use the current cell state once at its earliest requested time. A later
+    // request cannot postpone it; processing may schedule a new future update.
+    const existing = this.scheduled.get(key);
+    if (existing && existing.scheduledTick <= scheduledTick) return;
+    const update = { x, y, z, scheduledTick, key, order: this.updateOrder++ };
+    this.scheduled.set(key, update);
+    this.pushUpdate(update);
   }
 
   /**
@@ -222,28 +287,28 @@ export class FluidSimulator {
   tick(): void {
     this.currentTick++;
 
-    // Sort by scheduled tick (earliest first)
-    this.updateQueue.sort((a, b) => a.scheduledTick - b.scheduledTick);
-
-    let processed = 0;
-    const remaining: FluidUpdate[] = [];
-
-    for (const update of this.updateQueue) {
-      if (update.scheduledTick > this.currentTick) {
-        remaining.push(update);
+    for (const [key, updates] of this.deferredChunks) {
+      const [cx, cz] = key.split(',').map(Number);
+      if (this.world.isBlockLoaded && !this.world.isBlockLoaded(cx * 16, this.world.minY ?? 0, cz * 16)) continue;
+      for (const update of updates) if (this.scheduled.get(update.key) === update) this.pushUpdate(update);
+      this.deferredChunks.delete(key);
+    }
+    let processed = 0, inspected = 0;
+    while (this.updateQueue.length && processed < MAX_UPDATES_PER_TICK && inspected < MAX_UPDATES_PER_TICK * 4) {
+      if (this.updateQueue[0].scheduledTick > this.currentTick) break;
+      const update = this.popUpdate()!;
+      inspected++;
+      if (this.scheduled.get(update.key) !== update) continue;
+      if (this.world.isBlockLoaded && !this.world.isBlockLoaded(update.x, update.y, update.z)) {
+        const key = `${Math.floor(update.x / 16)},${Math.floor(update.z / 16)}`;
+        const deferred = this.deferredChunks.get(key) ?? [];
+        deferred.push(update); this.deferredChunks.set(key, deferred);
         continue;
       }
-
-      if (processed >= MAX_UPDATES_PER_TICK) {
-        remaining.push(update);
-        continue;
-      }
-
+      this.scheduled.delete(update.key);
       this.processFluidUpdate(update.x, update.y, update.z);
       processed++;
     }
-
-    this.updateQueue = remaining;
   }
 
   /**
@@ -263,6 +328,7 @@ export class FluidSimulator {
     oldBlock: BlockId,
     newBlock: BlockId,
   ): void {
+    if (newBlock === Block.StillWater || newBlock === Block.StillLava) this.flowLevels.delete(`${x},${y},${z}`);
     // If a fluid was removed, update neighbors
     if (isFluidBlock(oldBlock) && !isFluidBlock(newBlock)) {
       this.flowLevels.delete(`${x},${y},${z}`);
@@ -336,6 +402,26 @@ export class FluidSimulator {
     this.dimension = dimension;
   }
 
+  serialize(): FluidSnapshot {
+    const updates = [...this.scheduled.values()].sort((a, b) => a.scheduledTick - b.scheduledTick || a.order - b.order)
+      .map(({ x, y, z, scheduledTick }) => ({ x, y, z, scheduledTick }));
+    return { currentTick: this.currentTick, updates, flowLevels: [...this.flowLevels] };
+  }
+
+  restore(snapshot: FluidSnapshot): void {
+    if (!isFluidSnapshot(snapshot)) throw new Error('Invalid fluid snapshot');
+    this.currentTick = snapshot.currentTick;
+    this.updateQueue = []; this.scheduled.clear(); this.deferredChunks.clear(); this.updateOrder = 0;
+    for (const update of snapshot.updates) {
+      const key = `${update.x},${update.y},${update.z}`;
+      const existing = this.scheduled.get(key);
+      if (existing && existing.scheduledTick <= update.scheduledTick) continue;
+      const scheduled = { ...update, key, order: this.updateOrder++ };
+      this.scheduled.set(key, scheduled); this.pushUpdate(scheduled);
+    }
+    this.flowLevels = new Map(snapshot.flowLevels);
+  }
+
   /**
    * Get the maximum flow distance for lava based on current dimension.
    */
@@ -390,7 +476,7 @@ export class FluidSimulator {
     }
 
     // --- Flow downward ---
-    if (y > 0) {
+    if (y > (this.world.minY ?? 0)) {
       const below = this.world.getBlock(x, y - 1, z);
       if (below === Block.Air || WATER_DESTROYABLE.has(below)) {
         // Destroy breakable block
@@ -401,8 +487,8 @@ export class FluidSimulator {
           ? Block.Water as BlockId
           : Block.Lava as BlockId;
         this.world.setBlock(x, y - 1, z, fluidBlock);
-        // Flowing down resets to source-strength
-        this.setFluidLevel(x, y - 1, z, SOURCE_LEVEL, isWater);
+        // Falling fluid is explicitly non-source; removing its source must drain it.
+        this.setFluidLevel(x, y - 1, z, 8, isWater);
         this.scheduleFluidUpdate(x, y - 1, z);
         this.checkFluidInteractions(x, y - 1, z);
         return; // Prioritize downward flow
@@ -420,9 +506,9 @@ export class FluidSimulator {
     }
 
     // --- Horizontal spread ---
-    if (currentLevel >= maxDistance) return; // Too weak to spread further
+    if (currentLevel !== 8 && currentLevel >= maxDistance) return;
 
-    const nextLevel = currentLevel + 1;
+    const nextLevel = currentLevel === 8 ? 1 : currentLevel + 1;
 
     // Calculate preferred flow directions (toward drops)
     const preferredDirs = this.calculateFlowDirections(x, y, z, isWater, maxDistance);
@@ -519,8 +605,8 @@ export class FluidSimulator {
       }
     }
 
-    // Two or more adjacent source blocks create a new source
-    return adjacentSources >= 2;
+    const below = this.world.getBlock(x, y - 1, z);
+    return adjacentSources >= 2 && (blocksFluidFlow(below) || (isWaterBlock(below) && this.getFluidLevel(x, y - 1, z) === 0));
   }
 
   /**
@@ -540,7 +626,7 @@ export class FluidSimulator {
     // Check for fluid above (feeds as source-strength)
     const above = this.world.getBlock(x, y + 1, z);
     if ((isWater && isWaterBlock(above)) || (!isWater && isLavaBlock(above))) {
-      return SOURCE_LEVEL; // Fed from above = source strength
+      return 8; // Falling fluid fed from above, never an independently lasting source.
     }
 
     // Check horizontal neighbors
@@ -561,7 +647,7 @@ export class FluidSimulator {
 
       if (isSameFluid) {
         const neighborLevel = this.getFluidLevel(nx, y, nz);
-        const flowedLevel = neighborLevel + 1;
+        const flowedLevel = neighborLevel === 8 ? 1 : neighborLevel + 1;
         if (flowedLevel < bestLevel) {
           bestLevel = flowedLevel;
         }
@@ -639,7 +725,7 @@ export class FluidSimulator {
       if (blocksFluidFlow(block)) return -1; // Blocked
 
       // Check for a drop (air or non-solid below)
-      if (startY > 0) {
+      if (startY > (this.world.minY ?? 0)) {
         const below = this.world.getBlock(checkX, startY - 1, checkZ);
         if (!blocksFluidFlow(below) && !isFluidBlock(below)) {
           return dist; // Found a drop
@@ -694,11 +780,11 @@ export class FluidSimulator {
       const nz = z + n.dz;
       const neighborBlock = this.world.getBlock(nx, ny, nz);
 
-      if (isWater && isLavaBlock(neighborBlock)) {
+      if (isWater && isLavaBlock(neighborBlock) && n.dy !== 1) {
         const lavaIsSource = this.getFluidLevel(nx, ny, nz) === SOURCE_LEVEL;
         this.handleWaterLavaInteraction(nx, ny, nz, lavaIsSource);
-      } else if (!isWater && isWaterBlock(neighborBlock)) {
-        this.handleLavaWaterInteraction(x, y, z);
+      } else if (!isWater && isWaterBlock(neighborBlock) && n.dy !== -1) {
+        this.handleWaterLavaInteraction(x, y, z, this.getFluidLevel(x, y, z) === SOURCE_LEVEL);
       }
     }
   }
@@ -772,6 +858,7 @@ export class FluidSimulator {
       // Block stays the same type (Water or Lava)
       // Level is tracked in the flowLevels map
     }
+    this.scheduleNeighborUpdates(x, y, z);
   }
 
   /**
@@ -792,7 +879,7 @@ export class FluidSimulator {
       const ny = y + n.dy;
       const nz = z + n.dz;
 
-      if (ny < 0 || ny >= 256) continue;
+      if (ny < (this.world.minY ?? 0) || ny >= (this.world.maxY ?? 256)) continue;
 
       const block = this.world.getBlock(nx, ny, nz);
       if (isFluidBlock(block)) {

@@ -1,0 +1,44 @@
+{
+  "source": "PrismarineJS minecraft-data data/pc/1.18 (master read 2026-10-09)",
+  "recipes": [
+    {
+      "ingredients": [
+        698,
+        698,
+        698,
+        698,
+        696,
+        696,
+        696,
+        696
+      ],
+      "result": {
+        "count": 1,
+        "id": 697
+      }
+    },
+    {
+      "ingredients": [
+        69
+      ],
+      "result": {
+        "count": 9,
+        "id": 697
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": 696,
+      "name": "gold_ingot"
+    },
+    {
+      "id": 697,
+      "name": "netherite_ingot"
+    },
+    {
+      "id": 698,
+      "name": "netherite_scrap"
+    }
+  ]
+}

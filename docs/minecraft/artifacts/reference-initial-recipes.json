@@ -1,0 +1,129 @@
+[
+  {
+    "item": "oak_planks",
+    "count": 4,
+    "ingredients": "oak_log"
+  },
+  {
+    "item": "stick",
+    "count": 4,
+    "ingredients": [
+      [
+        "oak_planks"
+      ],
+      [
+        "oak_planks"
+      ]
+    ]
+  },
+  {
+    "item": "crafting_table",
+    "count": 1,
+    "ingredients": [
+      [
+        "oak_planks",
+        "oak_planks"
+      ],
+      [
+        "oak_planks",
+        "oak_planks"
+      ]
+    ]
+  },
+  {
+    "item": "wooden_pickaxe",
+    "count": 1,
+    "ingredients": [
+      [
+        "oak_planks",
+        "oak_planks",
+        "oak_planks"
+      ],
+      [
+        null,
+        "stick",
+        null
+      ],
+      [
+        null,
+        "stick",
+        null
+      ]
+    ]
+  },
+  {
+    "item": "stone_pickaxe",
+    "count": 1,
+    "ingredients": [
+      [
+        "cobblestone",
+        "cobblestone",
+        "cobblestone"
+      ],
+      [
+        null,
+        "stick",
+        null
+      ],
+      [
+        null,
+        "stick",
+        null
+      ]
+    ]
+  },
+  {
+    "item": "furnace",
+    "count": 1,
+    "ingredients": [
+      [
+        "cobblestone",
+        "cobblestone",
+        "cobblestone"
+      ],
+      [
+        "cobblestone",
+        null,
+        "cobblestone"
+      ],
+      [
+        "cobblestone",
+        "cobblestone",
+        "cobblestone"
+      ]
+    ]
+  },
+  {
+    "item": "chest",
+    "count": 1,
+    "ingredients": [
+      [
+        "oak_planks",
+        "oak_planks",
+        "oak_planks"
+      ],
+      [
+        "oak_planks",
+        null,
+        "oak_planks"
+      ],
+      [
+        "oak_planks",
+        "oak_planks",
+        "oak_planks"
+      ]
+    ]
+  },
+  {
+    "item": "torch",
+    "count": 4,
+    "ingredients": [
+      [
+        "coal"
+      ],
+      [
+        "stick"
+      ]
+    ]
+  }
+]

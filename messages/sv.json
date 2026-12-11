@@ -1,4 +1,11 @@
 {
+  "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · Konsolstil",
+      "description": "Inofficiellt lokalt spel under utveckling. Utforska, bryt resurser, bygg, tillverka och spara i webbläsaren. En andra spelare ansluter med en handkontroll.",
+      "players": "1–2 lokala spelare"
+    }
+  },
   "lobby": {
     "loading": "LADDAR",
     "selectServer": "VÄLJ LÄGE",

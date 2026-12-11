@@ -1,0 +1,48 @@
+
+> azuret.net@0.1.0 lint
+> eslint .
+
+
+D:\-\GitHub\azuretier.net\project-context\tools\premiere-scripts\devlog-sequence.jsx
+  16:9  warning  'TRANSITION_DURATION' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+D:\-\GitHub\azuretier.net\src\app\[locale]\games\GamesHub.tsx
+  6:69  warning  'Crosshair' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+D:\-\GitHub\azuretier.net\src\components\rhythmia\tetris\components\GalaxyBoard.tsx
+  64:5  warning  'gameOver' is defined but never used. Allowed unused args must match /^_/u                 @typescript-eslint/no-unused-vars
+  65:5  warning  'isPaused' is defined but never used. Allowed unused args must match /^_/u                 @typescript-eslint/no-unused-vars
+  66:5  warning  'score' is defined but never used. Allowed unused args must match /^_/u                    @typescript-eslint/no-unused-vars
+  67:5  warning  'onRestart' is defined but never used. Allowed unused args must match /^_/u                @typescript-eslint/no-unused-vars
+  68:5  warning  'onResume' is defined but never used. Allowed unused args must match /^_/u                 @typescript-eslint/no-unused-vars
+  69:5  warning  'onQuit' is defined but never used. Allowed unused args must match /^_/u                   @typescript-eslint/no-unused-vars
+  71:5  warning  'onThemeChange' is defined but never used. Allowed unused args must match /^_/u            @typescript-eslint/no-unused-vars
+  76:5  warning  'das' is defined but never used. Allowed unused args must match /^_/u                      @typescript-eslint/no-unused-vars
+  77:5  warning  'arr' is defined but never used. Allowed unused args must match /^_/u                      @typescript-eslint/no-unused-vars
+  78:5  warning  'sdf' is defined but never used. Allowed unused args must match /^_/u                      @typescript-eslint/no-unused-vars
+  79:5  warning  'onDasChange' is defined but never used. Allowed unused args must match /^_/u              @typescript-eslint/no-unused-vars
+  80:5  warning  'onArrChange' is defined but never used. Allowed unused args must match /^_/u              @typescript-eslint/no-unused-vars
+  81:5  warning  'onSdfChange' is defined but never used. Allowed unused args must match /^_/u              @typescript-eslint/no-unused-vars
+  82:5  warning  'keybinds' is defined but never used. Allowed unused args must match /^_/u                 @typescript-eslint/no-unused-vars
+  83:5  warning  'onKeybindChange' is defined but never used. Allowed unused args must match /^_/u          @typescript-eslint/no-unused-vars
+  84:5  warning  'onKeybindsReset' is defined but never used. Allowed unused args must match /^_/u          @typescript-eslint/no-unused-vars
+  85:5  warning  'defaultKeybinds' is defined but never used. Allowed unused args must match /^_/u          @typescript-eslint/no-unused-vars
+  87:5  warning  'onFeatureSettingsUpdate' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+D:\-\GitHub\azuretier.net\src\components\rhythmia\tetris\hooks\useTowerDefense.ts
+  447:8  warning  React Hook useCallback has a missing dependency: 'createSplitChildren'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+D:\-\GitHub\azuretier.net\src\components\rhythmia\tetris\td-waves.ts
+  22:7  warning  'BOSS_TYPE' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+D:\-\GitHub\azuretier.net\src\components\tetris99\engine.ts
+  3:3  warning  'W' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+D:\-\GitHub\azuretier.net\src\lib\minecraft-switch\tile-entities.ts
+  16:10  warning  'canStackItems' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+D:\-\GitHub\azuretier.net\src\lib\ranked\TetrisAI.ts
+  293:10  warning  'estimateHorizontalRunMs' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+✖ 25 problems (0 errors, 25 warnings)
+

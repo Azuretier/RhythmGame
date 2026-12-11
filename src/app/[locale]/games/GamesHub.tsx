@@ -28,6 +28,7 @@ const GAMES: GameEntry[] = [
   { id: 'arena', icon: Users, route: '/arena', badge: '9P', players: '2-9', requiresAdvancements: true },
   { id: 'tetris99', icon: Users, route: '/tetris-99', badge: '99', players: '99', title: 'TETRIS 99 STYLE', description: 'Battle 98 CPU rivals with badges, targeting modes, and stacked garbage pressure.' },
   { id: 'towerDefense', icon: Shield, route: '/tower-defense', badge: 'TD', players: '1-4' },
+  { id: 'minecraftConsole', icon: Pickaxe, route: '/minecraft', badge: 'LOCAL', players: '1-2' },
   { id: 'minecraftBoard', icon: Pickaxe, route: '/minecraft-board', badge: 'BOARD', players: '2-4' },
   { id: 'minecraftWorld', icon: Globe, route: '/minecraft-world', badge: 'VOXEL', players: '1-8' },
   { id: 'echoes', icon: Gamepad2, route: '/echoes', badge: 'RPG', players: '1' },
@@ -61,6 +62,8 @@ export default function GamesHub() {
           const descriptionKey = `${game.id}.description`;
           const title = t.has(titleKey) ? t(titleKey) : game.title;
           const description = t.has(descriptionKey) ? t(descriptionKey) : game.description;
+          const playersKey = `${game.id}.players`;
+          const players = t.has(playersKey) ? t(playersKey) : `${game.players} players`;
 
           return (
             <motion.button
@@ -82,7 +85,7 @@ export default function GamesHub() {
               <div className={styles.cardTitle}>{title}</div>
               <div className={styles.cardDesc}>{description}</div>
               <div className={styles.cardMeta}>
-                <span className={styles.players}>{game.players} players</span>
+                <span className={styles.players}>{players}</span>
                 {isLocked && <span className={styles.lockIcon}>🔒</span>}
               </div>
             </motion.button>

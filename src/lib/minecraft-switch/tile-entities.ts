@@ -13,7 +13,7 @@ import {
   getFuelValue,
   SMELT_TIME,
 } from '@/lib/minecraft-switch/crafting/smelting';
-import { getMaxStackSize } from '@/lib/minecraft-switch/inventory';
+import { cloneInventorySlot, getMaxStackSize } from '@/lib/minecraft-switch/inventory';
 
 // =============================================================================
 // BASE TILE ENTITY
@@ -267,6 +267,8 @@ export class FurnaceTileEntity extends TileEntity {
 
   /** Accumulated experience from completed smelts. */
   storedExperience: number = 0;
+  private fractionalTicks = 0;
+  private cookingInput: string | null = null;
 
   constructor(x: number, y: number, z: number) {
     super(x, y, z, 'furnace');
@@ -375,6 +377,20 @@ export class FurnaceTileEntity extends TileEntity {
   }
 
   tick(deltaTime: number): void {
+    if (!Number.isFinite(deltaTime) || deltaTime <= 0) return;
+    this.fractionalTicks += deltaTime;
+    while (this.fractionalTicks >= 1) {
+      this.tickOnce();
+      this.fractionalTicks -= 1;
+    }
+  }
+
+  private tickOnce(): void {
+    const deltaTime = 1;
+    if (this.cookingInput !== this.inputSlot?.item) {
+      this.cookProgress = 0;
+      this.cookingInput = this.inputSlot?.item ?? null;
+    }
     // Step 1: Decrement burn time
     if (this.isBurning()) {
       this.burnTimeRemaining = Math.max(0, this.burnTimeRemaining - deltaTime);
@@ -423,26 +439,30 @@ export class FurnaceTileEntity extends TileEntity {
 
   serialize(): Record<string, unknown> {
     return {
-      inputSlot: this.inputSlot,
-      fuelSlot: this.fuelSlot,
-      outputSlot: this.outputSlot,
+      inputSlot: cloneInventorySlot(this.inputSlot),
+      fuelSlot: cloneInventorySlot(this.fuelSlot),
+      outputSlot: cloneInventorySlot(this.outputSlot),
       burnTimeRemaining: this.burnTimeRemaining,
       burnTimeTotal: this.burnTimeTotal,
       cookProgress: this.cookProgress,
       cookTimeTotal: this.cookTimeTotal,
       storedExperience: this.storedExperience,
+      fractionalTicks: this.fractionalTicks,
+      cookingInput: this.cookingInput,
     };
   }
 
   deserialize(data: Record<string, unknown>): void {
-    this.inputSlot = (data.inputSlot as InventorySlot | null) ?? null;
-    this.fuelSlot = (data.fuelSlot as InventorySlot | null) ?? null;
-    this.outputSlot = (data.outputSlot as InventorySlot | null) ?? null;
+    this.inputSlot = cloneInventorySlot((data.inputSlot as InventorySlot | null) ?? null);
+    this.fuelSlot = cloneInventorySlot((data.fuelSlot as InventorySlot | null) ?? null);
+    this.outputSlot = cloneInventorySlot((data.outputSlot as InventorySlot | null) ?? null);
     this.burnTimeRemaining = (data.burnTimeRemaining as number) ?? 0;
     this.burnTimeTotal = (data.burnTimeTotal as number) ?? 0;
     this.cookProgress = (data.cookProgress as number) ?? 0;
     this.cookTimeTotal = (data.cookTimeTotal as number) ?? SMELT_TIME;
     this.storedExperience = (data.storedExperience as number) ?? 0;
+    this.fractionalTicks = (data.fractionalTicks as number) ?? 0;
+    this.cookingInput = (data.cookingInput as string | null) ?? this.inputSlot?.item ?? null;
   }
 }
 

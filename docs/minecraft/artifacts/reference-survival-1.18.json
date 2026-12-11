@@ -1,0 +1,47 @@
+{
+  "target": "Minecraft Java Edition 1.18 initial release",
+  "inspectedOn": "2026-10-09",
+  "method": "Read-only inspection of the official server's JVM instructions with javap 17 and official mappings. No server gameplay execution or seed comparison. Only independently expressed factual observations are retained here; game binaries, mappings and instruction listings stay in ignored local cache.",
+  "versionMetadata": "https://piston-meta.mojang.com/v1/packages/7367ea8b7cad7c7830192441bb2846be0d2ceeac/1.18.json",
+  "server": {
+    "url": "https://piston-data.mojang.com/v1/objects/3cf24a8694aca6267883b17d934efacc5e44440d/server.jar",
+    "sha1Verified": "3cf24a8694aca6267883b17d934efacc5e44440d"
+  },
+  "mappings": {
+    "url": "https://piston-data.mojang.com/v1/objects/a8fe854e35a69df7289d3f03fc0821f6363f2238/server.txt",
+    "sha1Verified": "a8fe854e35a69df7289d3f03fc0821f6363f2238"
+  },
+  "observations": {
+    "FoodData": {
+      "initialHunger": 20,
+      "initialSaturation": 5,
+      "maximumExhaustion": 40,
+      "exhaustionDrain": "When exhaustion is strictly greater than 4, subtract 4 once per tick and subtract one saturation, or one hunger when saturation is exhausted and difficulty is not peaceful.",
+      "rapidRegeneration": "With natural regeneration enabled, injured, hunger >= 20 and saturation > 0: every 10 ticks heal min(saturation, 6)/6 and add min(saturation, 6) exhaustion.",
+      "ordinaryRegeneration": "Otherwise, with natural regeneration enabled, injured and hunger >= 18: every 80 ticks heal 1 and add 6 exhaustion.",
+      "starvation": "Otherwise, when hunger <= 0: every 80 ticks deal 1 damage if health > 10, or difficulty hard, or health > 1 and difficulty normal.",
+      "timer": "Regeneration and starvation share one counter, reset when no branch is active. Exhaustion is processed before the food timer."
+    },
+    "Player": {
+      "peacefulRecovery": "With natural regeneration enabled on peaceful: add 1 hunger every 10 entity ticks and heal 1 every 20 entity ticks, independently of the FoodData process.",
+      "causeFoodExhaustion": "Invulnerable player abilities skip exhaustion; difficulty peaceful itself does not skip it.",
+      "hurtDifficultyScaling": "For difficulty-scaled sources: peaceful 0; easy min(damage/2 + 1, damage); normal unchanged; hard damage*3/2. This is applied once. Floating-point damage passes to health without half-heart rounding."
+    },
+    "Foods": {
+      "golden_apple": [["regeneration", 1, 100], ["absorption", 0, 2400]],
+      "enchanted_golden_apple": [["regeneration", 1, 400], ["resistance", 0, 6000], ["fire_resistance", 0, 6000], ["absorption", 3, 2400]],
+      "spider_eye": [["poison", 0, 100]],
+      "pufferfish": [["poison", 1, 1200], ["hunger", 2, 300], ["nausea", 0, 300]],
+      "effectTuple": "effect identifier, zero-based amplifier, duration in 20 Hz ticks"
+    },
+    "ItemUseDuration": { "normalFood": 32, "fastFoodDriedKelp": 16, "HoneyBottleItem": 40 },
+    "MobEffect": {
+      "regenerationInterval": "max(1, 50 >> amplifier)",
+      "poisonInterval": "max(1, 25 >> amplifier)",
+      "witherInterval": "max(1, 40 >> amplifier)",
+      "instantHealth": "4 << amplifier",
+      "instantDamage": "6 << amplifier"
+    }
+  },
+  "limitations": "These observations cover selected food and effect calculations only. No claim of full survival, potion stacking, combat, damage-source, or game-mode parity; naturalRegeneration currently uses the default enabled behavior in the console runtime."
+}

@@ -1,11 +1,9 @@
 import { Metadata } from 'next';
 import MinecraftBoardGame from '@/components/minecraft-board/MinecraftBoardGame';
-
-const baseUrl = 'https://azuretier.net';
+import { buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const localePrefix = locale === 'ja' ? '' : `/${locale}`;
 
   const titles: Record<string, string> = {
     ja: 'マインクラフトボードゲーム | RHYTHMIA - Azuretier',
@@ -23,16 +21,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     fr: 'Jeu de plateau multijoueur inspiré de Minecraft. Minez, craftez, combattez des mobs et foncez vers la victoire.',
   };
 
-  return {
+  return buildPageMetadata({
+    locale,
+    path: '/minecraft-board',
     title: titles[locale] || titles.en,
     description: descriptions[locale] || descriptions.en,
-    openGraph: {
-      title: titles[locale] || titles.en,
-      description: descriptions[locale] || descriptions.en,
-      url: `${baseUrl}${localePrefix}/minecraft-board`,
-      images: [{ url: `${baseUrl}/rhythmia.png`, width: 1200, height: 630 }],
-    },
-  };
+  });
 }
 
 export default function MinecraftBoardPage() {

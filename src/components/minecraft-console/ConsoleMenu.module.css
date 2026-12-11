@@ -1,0 +1,50 @@
+.screen { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background: #182638; color: #fff; font-family: ui-monospace, "MS Gothic", monospace; font-size: calc(15px * var(--console-ui-scale, 1)); image-rendering: pixelated; }
+.landscape { position: absolute; inset: 0; background: linear-gradient(#7aa5c9 0%, #b0c9d2 48%, #66895b 48%, #3b593b 71%, #253c30 100%); }
+.landscape::before { content: ''; position: absolute; inset: 10% -3% 21%; background: #6b8081; clip-path: polygon(0 65%, 8% 65%, 8% 51%, 16% 51%, 16% 38%, 22% 38%, 22% 23%, 26% 23%, 26% 38%, 31% 38%, 31% 52%, 40% 52%, 40% 65%, 49% 65%, 49% 40%, 55% 40%, 55% 23%, 61% 23%, 61% 9%, 67% 9%, 67% 28%, 73% 28%, 73% 40%, 82% 40%, 82% 60%, 90% 60%, 90% 49%, 96% 49%, 96% 65%, 100% 65%, 100% 100%, 0 100%); }
+.landscape::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 20%, #0008), repeating-linear-gradient(0deg, #0001 0 2px, transparent 2px 6px); }
+.content { position: relative; width: min(780px, calc(100vw - 32px)); max-height: calc(100dvh - 110px); overflow: auto; padding: 8px; overscroll-behavior: contain; }
+.title { text-align: center; margin: 0 0 8px; font-size: clamp(36px, 7vw, 72px); letter-spacing: -3px; font-weight: 900; color: #dadada; text-shadow: 3px 3px #555, 5px 5px #111; line-height: 1.1; }
+.subtitle { margin: 10px 0 28px; text-align: center; letter-spacing: 2px; color: #fff; text-shadow: 2px 2px #222; }
+.mainMenu { display: grid; gap: 12px; max-width: 390px; margin: auto; }
+.button { min-height: 44px; padding: 9px 18px; border: 2px solid #111; border-radius: 0; background: #737373; box-shadow: inset 2px 2px #aaa, inset -2px -2px #3c3c3c, 0 2px #0007; color: #fff; text-shadow: 1px 1px #252525; font: inherit; line-height: 1.5; cursor: pointer; text-align: center; }
+.button:hover { background: #838383; }
+.button:focus-visible, .button:focus, .field input:focus, .field select:focus, .range:focus, .binding:focus { outline: 3px solid #f5e585; outline-offset: 2px; }
+.primary { background: #4a6d35; box-shadow: inset 2px 2px #8ba672, inset -2px -2px #2b431d, 0 2px #0007; }
+.primary:hover { background: #5d8044; }
+.danger { background: #813c36; box-shadow: inset 2px 2px #ba766c, inset -2px -2px #4b201d; }
+.button:disabled { color: #bababa; cursor: wait; filter: brightness(.7); }
+.panel { background: #c8c8c8; color: #222; border: 3px solid #171717; padding: 22px; box-shadow: inset 3px 3px #f3f3f3, inset -3px -3px #737373, 6px 6px #0005; }
+.panel h2 { font-size: 1.35em; margin: 0 0 20px; text-shadow: 1px 1px #fff; }
+.panel h3 { font-size: 1em; margin: 18px 0 10px; }
+.panel p { line-height: 1.65; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.row > .button { flex: 1; }
+.stack { display: grid; gap: 13px; }
+.field { display: grid; gap: 7px; }
+.field input, .field select, .binding { border-radius: 0; width: 100%; min-height: 44px; font: inherit; padding: 8px 10px; background: #2a2a2a; color: #fff; border: 2px solid #555; box-shadow: inset 2px 2px #111; }
+.field input[type="checkbox"] { width: 24px; min-height: 24px; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.check input { accent-color: #4b6c36; width: 22px; height: 22px; }
+.twoColumns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.note { color: #454545; font-size: .84em; line-height: 1.65; margin: 10px 0; }
+.footer { position: absolute; bottom: 0; left: 0; right: 0; padding: 12px 20px; background: #111d; border-top: 2px solid #ffffff28; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; font-size: 12px; line-height: 1.6; }
+.guide { display: flex; flex-wrap: wrap; gap: 12px; }
+.guide kbd { display: inline-block; color: #171717; background: #e8e8e8; border-bottom: 2px solid #888; padding: 1px 5px; font: inherit; font-weight: bold; margin-right: 5px; }
+.status { padding: 10px; margin: 10px 0; border: 2px solid #4b642e; background: #e4edd5; color: #243510; line-height: 1.6; }
+.error { background: #f3d3ca; color: #641f18; border-color: #923d2e; }
+.world { padding: 14px; background: #a5a5a5; border: 2px solid #6b6b6b; }
+.worldTitle { display: block; font-weight: bold; margin-bottom: 6px; overflow-wrap: anywhere; }
+.worldDetails { font-size: .8em; line-height: 1.7; color: #303030; margin: 6px 0 12px; overflow-wrap: anywhere; }
+.dialogBackdrop { position: fixed; inset: 0; z-index: 140; padding: 24px 12px; display: flex; align-items: center; justify-content: center; background: #000b; }
+.dialog { width: min(650px, 100%); max-height: 92dvh; overflow: auto; }
+.keyboard { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; margin: 14px 0; }
+.keyboard .button { padding: 5px; min-width: 0; }
+.preview { padding: 12px; min-height: 50px; background: #222; color: #fff; border: 2px solid #777; overflow-wrap: anywhere; }
+.settings { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 80px); overflow: auto; }
+.rangeRow { display: grid; gap: 8px; grid-template-columns: minmax(120px, 1fr) minmax(90px, 1fr) 54px; align-items: center; margin: 14px 0; }
+.range { min-height: 34px; width: 100%; accent-color: #466532; cursor: pointer; }
+.bindings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+.tutorialList { padding-left: 24px; line-height: 1.9; }
+.credit { color: #ddd; text-align: center; margin: 24px auto 0; max-width: 520px; font-size: .78em; line-height: 1.7; text-shadow: 1px 1px #111; }
+@media (max-width: 560px) { .panel { padding: 16px; } .twoColumns, .bindings { grid-template-columns: 1fr; } .content, .settings { max-height: calc(100dvh - 145px); } .rangeRow { grid-template-columns: 1fr 1fr 38px; font-size: .86em; } .keyboard { grid-template-columns: repeat(7, minmax(0, 1fr)); } .footer { padding: 8px 12px; font-size: 11px; } }
+@media (max-height: 600px) { .title { font-size: 36px; } .subtitle { margin-bottom: 16px; } .mainMenu { gap: 6px; } .credit { margin-top: 12px; } }

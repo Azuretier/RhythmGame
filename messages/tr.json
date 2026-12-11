@@ -1,4 +1,11 @@
 {
+  "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · Konsol tarzı",
+      "description": "Geliştirme aşamasındaki resmî olmayan yerel oyun. Keşfedin, kazın, inşa edin, eşya üretin ve tarayıcıda kaydedin. İkinci oyuncu oyun kumandasıyla katılır.",
+      "players": "1–2 yerel oyuncu"
+    }
+  },
   "lobby": {
     "loading": "YÜKLENİYOR",
     "selectServer": "MOD SEÇ",

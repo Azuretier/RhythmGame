@@ -3,8 +3,9 @@
 // =============================================================================
 // Core survival system managing health, hunger, food consumption, and status
 // effects. Implements Minecraft's exhaustion-driven hunger model, natural
-// regeneration, starvation, armor damage reduction, and the full food/effect
-// registry matching Nintendo Switch Edition parity.
+// regeneration, starvation, armor damage reduction, and supported food/effects.
+// Java 1.18 reference observations: docs/minecraft/artifacts/reference-survival-1.18.json.
+// This module is not a claim of complete food or status-effect parity.
 // =============================================================================
 
 import type {
@@ -22,7 +23,7 @@ import { MS_CONFIG } from '@/types/minecraft-switch';
 // =============================================================================
 
 /**
- * Food properties for every edible item in the game.
+   * Food properties for supported edible items.
  * `hunger` = hunger points restored (each shank icon = 2 points).
  * `saturation` = saturation points restored.
  * `effects` = status effects applied on consumption (with chance).
@@ -51,12 +52,12 @@ export const FOOD_VALUES: Record<string, FoodEntry> = {
   cooked_cod:             { hunger: 5,  saturation: 6.0,  alwaysEdible: false, effects: [] },
   cookie:                 { hunger: 2,  saturation: 0.4,  alwaysEdible: false, effects: [] },
   golden_apple:           { hunger: 4,  saturation: 9.6,  alwaysEdible: true, effects: [
-    { type: 'absorption',    amplifier: 1, duration: 2400, chance: 1.0 }, // Absorption II, 2 min
+    { type: 'absorption',    amplifier: 0, duration: 2400, chance: 1.0 }, // Absorption I, 2 min
     { type: 'regeneration',  amplifier: 1, duration: 100,  chance: 1.0 }, // Regeneration II, 5 sec
   ]},
   enchanted_golden_apple: { hunger: 4,  saturation: 9.6,  alwaysEdible: true, effects: [
     { type: 'absorption',       amplifier: 3, duration: 2400, chance: 1.0 }, // Absorption IV, 2 min
-    { type: 'regeneration',     amplifier: 4, duration: 600,  chance: 1.0 }, // Regeneration V, 30 sec
+    { type: 'regeneration',     amplifier: 1, duration: 400,  chance: 1.0 }, // Regeneration II, 20 sec
     { type: 'fire_resistance',  amplifier: 0, duration: 6000, chance: 1.0 }, // Fire Resistance I, 5 min
     { type: 'resistance',       amplifier: 0, duration: 6000, chance: 1.0 }, // Resistance I, 5 min
   ]},
@@ -72,12 +73,13 @@ export const FOOD_VALUES: Record<string, FoodEntry> = {
   golden_carrot:          { hunger: 6,  saturation: 14.4, alwaysEdible: false, effects: [] },
   potato:                 { hunger: 1,  saturation: 0.6,  alwaysEdible: false, effects: [] },
   sweet_berries:          { hunger: 2,  saturation: 0.4,  alwaysEdible: false, effects: [] },
+  glow_berries:           { hunger: 2,  saturation: 0.4,  alwaysEdible: false, effects: [] },
   dried_kelp:             { hunger: 1,  saturation: 0.6,  alwaysEdible: false, effects: [] },
   rotten_flesh:           { hunger: 4,  saturation: 0.8,  alwaysEdible: false, effects: [
     { type: 'hunger', amplifier: 0, duration: 600, chance: 0.8 }, // 80% Hunger for 30s
   ]},
   spider_eye:             { hunger: 2,  saturation: 3.2,  alwaysEdible: false, effects: [
-    { type: 'poison', amplifier: 0, duration: 80, chance: 1.0 }, // Poison I for 4s
+    { type: 'poison', amplifier: 0, duration: 100, chance: 1.0 }, // Poison I for 5s
   ]},
   chorus_fruit:           { hunger: 4,  saturation: 2.4,  alwaysEdible: true, effects: [] },
   // Chorus fruit also causes random teleport; handled separately in eat()
@@ -94,7 +96,7 @@ export const FOOD_VALUES: Record<string, FoodEntry> = {
   pufferfish:             { hunger: 1,  saturation: 0.2,  alwaysEdible: false, effects: [
     { type: 'hunger',  amplifier: 2, duration: 300,  chance: 1.0 }, // Hunger III, 15s
     { type: 'nausea',  amplifier: 0, duration: 300,  chance: 1.0 }, // Nausea I, 15s
-    { type: 'poison',  amplifier: 1, duration: 1200, chance: 1.0 }, // Poison II, 60s (IV in Java, II in Bedrock)
+    { type: 'poison',  amplifier: 1, duration: 1200, chance: 1.0 }, // Poison II, 60s (Java 1.18)
   ]},
   honey_bottle:           { hunger: 6,  saturation: 1.2,  alwaysEdible: false, effects: [] },
   // Honey bottle also removes Poison effect; handled in eat()
@@ -134,15 +136,16 @@ export class SurvivalManager {
 
   // ---- Eating ----
   isEating: boolean = false;
-  eatProgress: number = 0; // 0-32 ticks
+  eatProgress: number = 0; // elapsed use ticks; food-dependent duration
   eatingItem: string | null = null;
 
   // ---- Status Effects ----
   activeEffects: Map<StatusEffectType, ActiveEffect> = new Map();
 
   // ---- Internal counters ----
-  private regenTickCounter: number = 0;
-  private starvationTickCounter: number = 0;
+  // Java FoodData uses one timer for both regeneration and starvation.
+  private foodTickCounter: number = 0;
+  private tickCount: number = 0;
 
   // ---- Configuration ----
   private difficulty: Difficulty;
@@ -156,11 +159,6 @@ export class SurvivalManager {
     this.difficulty = config.difficulty;
     this.gameMode = config.gameMode;
 
-    // Peaceful mode starts with full hunger and saturation
-    if (this.difficulty === 'peaceful') {
-      this.hunger = MS_CONFIG.MAX_HUNGER;
-      this.saturation = MS_CONFIG.MAX_SATURATION;
-    }
   }
 
   // ===========================================================================
@@ -169,15 +167,6 @@ export class SurvivalManager {
 
   setDifficulty(difficulty: Difficulty): void {
     this.difficulty = difficulty;
-    if (difficulty === 'peaceful') {
-      // Restore hunger in peaceful
-      this.hunger = MS_CONFIG.MAX_HUNGER;
-      this.saturation = MS_CONFIG.MAX_SATURATION;
-      // Remove hostile-related effects
-      this.removeEffect('hunger');
-      this.removeEffect('poison');
-      this.removeEffect('wither');
-    }
   }
 
   setGameMode(gameMode: GameMode): void {
@@ -208,6 +197,7 @@ export class SurvivalManager {
    * reduction. Returns the actual damage dealt after reductions.
    */
   damage(amount: number, source: DamageSource, bypassArmor: boolean = false, bypassInvulnerability: boolean = false, armorPoints: number = 0, armorToughness: number = 0): number {
+    if (!Number.isFinite(amount) || amount <= 0 || this.isDead()) return 0;
     // Creative and spectator modes are immune to most damage
     if (this.gameMode === 'creative' || this.gameMode === 'spectator') {
       // Void damage can still kill in creative
@@ -230,7 +220,7 @@ export class SurvivalManager {
     if (source === 'mob_attack' || source === 'projectile') {
       switch (this.difficulty) {
         case 'peaceful': return 0; // No hostile mob damage in peaceful
-        case 'easy':     finalDamage *= 0.5; break;
+        case 'easy':     finalDamage = Math.min(finalDamage / 2 + 1, finalDamage); break;
         case 'normal':   break; // standard
         case 'hard':     finalDamage *= 1.5; break;
       }
@@ -255,8 +245,7 @@ export class SurvivalManager {
       return 0;
     }
 
-    // Round to nearest half-heart
-    finalDamage = Math.round(finalDamage * 2) / 2;
+    // Java health/damage retains fractional values; half-heart rounding is HUD-only.
     if (finalDamage <= 0) return 0;
 
     // Absorb damage with absorption hearts first
@@ -305,6 +294,7 @@ export class SurvivalManager {
    * Heal the player up to max health.
    */
   heal(amount: number): void {
+    if (!Number.isFinite(amount) || amount <= 0) return;
     if (this.isDead()) return;
     this.health = Math.min(this.maxHealth, this.health + amount);
   }
@@ -335,25 +325,15 @@ export class SurvivalManager {
   // ===========================================================================
 
   /**
-   * Add exhaustion from an action. When exhaustion reaches 4, it drains
-   * saturation (or hunger if saturation is depleted).
+   * Queue exhaustion. FoodData drains at most one point on the next tick when
+   * exhaustion is strictly greater than four; actions do not drain it directly.
    */
   addExhaustion(amount: number): void {
-    // Creative/spectator/peaceful: no exhaustion
+    if (!Number.isFinite(amount) || amount <= 0) return;
+    // Invulnerable modes do not accumulate food exhaustion (Player.causeFoodExhaustion).
     if (this.gameMode !== 'survival' && this.gameMode !== 'adventure') return;
-    if (this.difficulty === 'peaceful') return;
 
-    this.exhaustion += amount;
-
-    // Process exhaustion overflow
-    while (this.exhaustion >= 4) {
-      this.exhaustion -= 4;
-      if (this.saturation > 0) {
-        this.saturation = Math.max(0, this.saturation - 1);
-      } else {
-        this.hunger = Math.max(0, this.hunger - 1);
-      }
-    }
+    this.exhaustion = Math.min(40, this.exhaustion + amount);
   }
 
   /**
@@ -379,7 +359,7 @@ export class SurvivalManager {
   }
 
   /**
-   * Begin eating a food item. Takes 32 ticks (1.6 seconds) to consume.
+   * Begin food use. Most foods take 32 ticks, dried kelp 16, honey bottles 40.
    */
   startEating(item: string): boolean {
     if (this.isEating) return false;
@@ -409,7 +389,7 @@ export class SurvivalManager {
 
     this.eatProgress++;
 
-    if (this.eatProgress >= 32) {
+    if (this.eatProgress >= this.getEatDuration(this.eatingItem)) {
       this.eat(this.eatingItem);
       this.isEating = false;
       this.eatProgress = 0;
@@ -460,7 +440,7 @@ export class SurvivalManager {
     return {
       hunger: food.hunger,
       saturation: food.saturation,
-      eatTime: 32,
+      eatTime: this.getEatDuration(foodItem),
       alwaysEdible: food.alwaysEdible,
       effects: food.effects
         .filter(e => e.chance >= 1.0) // Only guaranteed effects
@@ -472,6 +452,10 @@ export class SurvivalManager {
           showIcon: true,
         })),
     };
+  }
+
+  private getEatDuration(foodItem: string): number {
+    return foodItem === 'dried_kelp' ? 16 : foodItem === 'honey_bottle' ? 40 : 32;
   }
 
   // ===========================================================================
@@ -506,10 +490,10 @@ export class SurvivalManager {
 
     // Instant effects apply immediately
     if (type === 'instant_health') {
-      this.heal(level * 4); // 4 HP per level
+      this.heal(4 * 2 ** amplifier);
       this.activeEffects.delete(type);
     } else if (type === 'instant_damage') {
-      this.damage(level * 6, 'magic', true, true); // 6 damage per level, bypasses armor and invuln
+      this.damage(6 * 2 ** amplifier, 'magic', true, true);
       this.activeEffects.delete(type);
     }
   }
@@ -598,8 +582,7 @@ export class SurvivalManager {
   private applyEffectTick(type: StatusEffectType, effect: ActiveEffect): void {
     switch (type) {
       case 'regeneration': {
-        // Heal 1 HP every (50 / level) ticks
-        const interval = Math.max(1, Math.floor(50 / effect.level));
+        const interval = Math.max(1, Math.floor(50 / 2 ** (effect.level - 1)));
         if (effect.duration % interval === 0) {
           this.heal(1);
         }
@@ -607,8 +590,8 @@ export class SurvivalManager {
       }
 
       case 'poison': {
-        // Damage 1 HP every (25 / level) ticks, won't kill (stops at 1 HP)
-        const interval = Math.max(1, Math.floor(25 / effect.level));
+        // Poison cannot kill; amplifier halves the interval each time.
+        const interval = Math.max(1, Math.floor(25 / 2 ** (effect.level - 1)));
         if (effect.duration % interval === 0) {
           if (this.health > 1) {
             this.health = Math.max(1, this.health - 1);
@@ -618,8 +601,7 @@ export class SurvivalManager {
       }
 
       case 'wither': {
-        // Damage 1 HP every (40 / level) ticks, CAN kill
-        const interval = Math.max(1, Math.floor(40 / effect.level));
+        const interval = Math.max(1, Math.floor(40 / 2 ** (effect.level - 1)));
         if (effect.duration % interval === 0) {
           this.damage(1, 'wither_effect', true, true);
         }
@@ -686,11 +668,12 @@ export class SurvivalManager {
    * 1. Decrement invulnerability frames
    * 2. Process eating progress
    * 3. Tick status effects
-   * 4. Process exhaustion overflow (already done in addExhaustion)
+   * 4. Process exhaustion overflow
    * 5. Natural regeneration
    * 6. Starvation damage
    */
   tick(): void {
+    this.tickCount++;
     // Creative/spectator: skip survival processing
     if (this.gameMode === 'creative' || this.gameMode === 'spectator') {
       this.tickEffects();
@@ -711,93 +694,51 @@ export class SurvivalManager {
     // 3. Tick status effects
     this.tickEffects();
 
-    // 4. Peaceful mode: restore hunger and health rapidly
+    // Player.aiStep adds peaceful recovery independently of FoodData recovery.
     if (this.difficulty === 'peaceful') {
-      this.hunger = MS_CONFIG.MAX_HUNGER;
-      this.saturation = MS_CONFIG.MAX_SATURATION;
-      if (this.health < this.maxHealth) {
-        this.heal(1); // Heal 1 HP per tick in peaceful
-      }
-      return;
+      if (this.tickCount % 20 === 0) this.heal(1);
+      if (this.tickCount % 10 === 0) this.hunger = Math.min(MS_CONFIG.MAX_HUNGER, this.hunger + 1);
     }
 
-    // 5. Natural regeneration
-    if (!this.isDead()) {
-      this.processNaturalRegeneration();
+    if (this.exhaustion > 4) {
+      this.exhaustion -= 4;
+      if (this.saturation > 0) this.saturation = Math.max(0, this.saturation - 1);
+      else if (this.difficulty !== 'peaceful') this.hunger = Math.max(0, this.hunger - 1);
     }
 
-    // 6. Starvation damage
-    if (!this.isDead()) {
-      this.processStarvation();
-    }
+    if (!this.isDead()) this.processFoodTick();
   }
 
   /**
-   * Natural regeneration logic.
-   * - Hunger >= 20 (full): heal 1 HP every 10 ticks (rapid regen)
-   * - Hunger >= 18: heal 1 HP every 80 ticks (4 seconds), costs 6 exhaustion
+   * FoodData regeneration/starvation timer, including partial saturated healing.
    */
-  private processNaturalRegeneration(): void {
-    if (this.health >= this.maxHealth) {
-      this.regenTickCounter = 0;
-      return;
-    }
-
-    if (this.hunger >= MS_CONFIG.MAX_HUNGER) {
-      // Rapid regeneration when fully fed
-      this.regenTickCounter++;
-      if (this.regenTickCounter >= 10) {
-        this.heal(1);
-        this.addExhaustion(MS_CONFIG.FOOD_EXHAUSTION_REGEN);
-        this.regenTickCounter = 0;
+  private processFoodTick(): void {
+    const needsHealing = this.health < this.maxHealth;
+    if (needsHealing && this.hunger >= MS_CONFIG.MAX_HUNGER && this.saturation > 0) {
+      this.foodTickCounter++;
+      if (this.foodTickCounter >= 10) {
+        const restoredSaturation = Math.min(this.saturation, 6);
+        this.heal(restoredSaturation / 6);
+        this.addExhaustion(restoredSaturation);
+        this.foodTickCounter = 0;
       }
-    } else if (this.hunger >= MS_CONFIG.NATURAL_REGEN_THRESHOLD) {
-      // Normal regeneration
-      this.regenTickCounter++;
-      if (this.regenTickCounter >= 80) {
+    } else if (needsHealing && this.hunger >= MS_CONFIG.NATURAL_REGEN_THRESHOLD) {
+      this.foodTickCounter++;
+      if (this.foodTickCounter >= 80) {
         this.heal(1);
-        this.addExhaustion(MS_CONFIG.FOOD_EXHAUSTION_REGEN);
-        this.regenTickCounter = 0;
+        this.addExhaustion(6);
+        this.foodTickCounter = 0;
+      }
+    } else if (this.hunger <= 0) {
+      this.foodTickCounter++;
+      if (this.foodTickCounter >= 80) {
+        if (this.health > 10 || this.difficulty === 'hard' || (this.health > 1 && this.difficulty === 'normal')) {
+          this.damage(1, 'starving', true, true);
+        }
+        this.foodTickCounter = 0;
       }
     } else {
-      this.regenTickCounter = 0;
-    }
-  }
-
-  /**
-   * Starvation damage logic.
-   * When hunger = 0, take 1 damage every 80 ticks.
-   * - Easy: stops at 10 HP
-   * - Normal: stops at 1 HP
-   * - Hard: can kill
-   */
-  private processStarvation(): void {
-    if (this.hunger > 0) {
-      this.starvationTickCounter = 0;
-      return;
-    }
-
-    this.starvationTickCounter++;
-    if (this.starvationTickCounter >= MS_CONFIG.STARVATION_DAMAGE_INTERVAL) {
-      this.starvationTickCounter = 0;
-
-      switch (this.difficulty) {
-        case 'easy':
-          if (this.health > 10) {
-            this.damage(1, 'starving', true, true);
-          }
-          break;
-        case 'normal':
-          if (this.health > 1) {
-            this.damage(1, 'starving', true, true);
-          }
-          break;
-        case 'hard':
-          this.damage(1, 'starving', true, true);
-          break;
-        default:
-          break;
-      }
+      this.foodTickCounter = 0;
     }
   }
 
@@ -819,8 +760,8 @@ export class SurvivalManager {
     this.eatProgress = 0;
     this.eatingItem = null;
     this.activeEffects.clear();
-    this.regenTickCounter = 0;
-    this.starvationTickCounter = 0;
+    this.foodTickCounter = 0;
+    this.tickCount = 0;
   }
 
   // ===========================================================================
@@ -840,6 +781,11 @@ export class SurvivalManager {
       exhaustion: this.exhaustion,
       invulnerabilityTicks: this.invulnerabilityTicks,
       effects: this.getActiveEffectsAsInstances(),
+      foodTickCounter: this.foodTickCounter,
+      tickCount: this.tickCount,
+      isEating: this.isEating,
+      eatProgress: this.eatProgress,
+      eatingItem: this.eatingItem,
     };
   }
 
@@ -854,6 +800,11 @@ export class SurvivalManager {
     this.saturation = state.saturation;
     this.exhaustion = state.exhaustion;
     this.invulnerabilityTicks = state.invulnerabilityTicks;
+    this.foodTickCounter = state.foodTickCounter ?? Math.max(state.regenTickCounter ?? 0, state.starvationTickCounter ?? 0);
+    this.tickCount = state.tickCount ?? 0;
+    this.isEating = state.isEating ?? false;
+    this.eatProgress = state.eatProgress ?? 0;
+    this.eatingItem = state.eatingItem ?? null;
 
     this.activeEffects.clear();
     for (const effect of state.effects) {
@@ -879,4 +830,13 @@ export interface SurvivalState {
   exhaustion: number;
   invulnerabilityTicks: number;
   effects: StatusEffectInstance[];
+  /** Optional when loading older in-project snapshots. */
+  foodTickCounter?: number;
+  tickCount?: number;
+  /** Legacy counters read for migration; new snapshots use FoodData's shared timer. */
+  regenTickCounter?: number;
+  starvationTickCounter?: number;
+  isEating?: boolean;
+  eatProgress?: number;
+  eatingItem?: string | null;
 }

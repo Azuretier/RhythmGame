@@ -1,0 +1,46 @@
+.shell{--craft-cell:30px;--slot-size:30px;max-width:96vw;width:660px;padding-top:67px;color:#303030;font:16px monospace}
+.panel{zoom:var(--craft-scale,1);position:relative;background:#c6c6c6;border:3px solid #222;box-shadow:inset 3px 3px #fff,inset -3px -3px #646464,0 3px 0 #111;padding:0 10px 12px}
+.categories{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:-62px -2px 0;height:62px}
+.shell .categories button{background:#a7a7a7;border:3px solid #252525;border-bottom-width:2px;box-shadow:inset 3px 3px #f7f7f7,inset -3px -2px #666;padding:7px;text-shadow:none}
+.categories svg{height:38px;width:38px;filter:drop-shadow(2px 2px #555)}
+.shell .categories .categorySelected{background:#c6c6c6;border-bottom-color:#c6c6c6;transform:translateY(-5px);height:67px;box-shadow:inset 3px 3px #fff,inset -3px 0 #777}
+.heading{text-align:center;padding:15px 4px 0;min-height:58px;display:flex;align-items:center;justify-content:center;gap:16px}
+.heading h2{font:inherit;margin:0;font-size:19px}.heading span{font-size:12px;color:#484848}
+.recipeStrip{display:flex;align-items:center;gap:4px;overflow-x:auto;min-height:128px;padding:3px 5px 10px;scrollbar-width:thin;scrollbar-color:#777 #aaa}
+.recipeColumn{position:relative;flex:0 0 42px;height:110px;display:flex;align-items:center}
+.shell .recipeIcon{padding:4px;width:42px;height:42px;border:2px solid #efefef;box-shadow:inset 2px 2px #555;background:#919191;flex:none}
+.recipeIcon svg{width:30px;height:30px}.unavailable svg{opacity:.55}
+.shell .recipeSelected{outline:3px solid #435b34;outline-offset:2px;background:#abb598;z-index:1}
+.shell button:focus-visible{outline:3px solid #f1eeae;outline-offset:2px}
+.shell .variantUp,.shell .variantDown{position:absolute;left:10px;width:28px;height:23px;padding:0;background:none;border:0;box-shadow:none;text-shadow:1px 1px #eee;color:#414c37;font-size:17px}
+.variantUp{top:1px}.variantDown{bottom:1px}
+.lower{display:grid;grid-template-columns:1fr 1.15fr;gap:7px;margin-top:12px}
+.recipeDetail,.inventory{border:2px solid #eee;box-shadow:inset 2px 2px #5b5b5b;background:#b1b1b1;padding:6px;min-width:0}
+.lower h3{font:inherit;text-align:center;margin:0 0 12px;min-height:22px;white-space:normal}
+.formula{display:flex;align-items:center;justify-content:center;gap:8px;min-height:132px}
+.materialGrid{display:grid;gap:3px}
+.itemSlot,.shell .output{position:relative;width:var(--craft-cell);height:var(--craft-cell);background:#8b8b8b;border:2px solid #ddd;box-shadow:inset 2px 2px #454545;display:flex;align-items:center;justify-content:center;padding:3px}
+.itemSlot svg{width:28px;height:28px}.itemSlot span,.output span{position:absolute;bottom:0;right:2px;color:#fff;text-shadow:2px 2px #333;font-size:14px;line-height:1}
+.shell .output{width:42px;height:42px}.output svg{width:32px;height:32px}
+.shell .missing{background:#d56464}.missing b{position:absolute;top:0;left:1px;background:#e9cb56;color:#322e20;font-size:12px;line-height:13px;width:9px;text-align:center}
+.arrow{font:30px monospace;color:#707070;text-shadow:1px 1px #ddd}
+.inventorySlots{display:grid;grid-template-columns:repeat(9,var(--craft-cell));gap:2px;justify-content:center}
+.inventory .hotbar{margin-top:9px}.inventory :global(button){--slot-size:var(--craft-cell)}
+.detailNote{font-size:11px;min-height:28px;text-align:center;margin-top:6px;line-height:1.5}.variantLabel{display:block;text-align:center;font-size:11px;color:#444}
+.description{border:2px solid #555;background:#e0ded5;margin:12px 2px 0;padding:10px;font-size:13px}.description p{margin:8px 0;line-height:1.6}.empty{font-size:13px;margin:auto;text-align:center;line-height:1.7}
+.guide{display:flex;align-items:center;flex-wrap:wrap;gap:5px 13px;margin:16px 0 0;color:#fff;font-size:13px;text-shadow:2px 2px #222}
+.shell .guide button{padding:2px;background:none;border:0;box-shadow:none;color:#fff;font-size:13px;text-shadow:2px 2px #222;display:flex;align-items:center;gap:5px;min-height:30px}
+.guide kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 3px;background:#dedede;border:2px solid #444;box-shadow:inset 1px 1px white;color:#222;font:12px monospace;text-shadow:none}
+.guide .a{background:#43863b;color:#fff}.guide .b{background:#a63b35;color:#fff}.guide .x{background:#3c639c;color:#fff}
+@media(max-width:900px){.shell{--craft-cell:30px;width:660px;font-size:14px}.lower{grid-template-columns:1fr 1.2fr}.itemSlot svg{width:25px;height:25px}.heading h2{font-size:17px}.formula{gap:8px}.categories{gap:2px}}
+@media(max-height:650px){.shell{--craft-cell:30px;width:660px;font-size:13px}.categories{height:45px;margin-top:-45px}.categories svg{width:28px;height:28px}.shell .categories .categorySelected{height:50px}.heading{min-height:40px;padding-top:8px}.recipeStrip{min-height:92px}.recipeColumn{height:85px}.recipeIcon{scale:.9}.variantUp{top:-1px}.variantDown{bottom:-1px}.lower{margin-top:0}.formula{min-height:100px}.lower h3{margin-bottom:6px}.guide{margin-top:8px}.description{padding:5px;margin-top:6px}}
+@media(max-width:600px){.shell{--craft-cell:29px;width:94vw;max-height:80vh;overflow-y:auto;overflow-x:hidden;padding-top:47px;zoom:1}.categories{height:45px;margin-top:-45px;gap:2px}.categories svg{width:24px;height:24px}.shell .categories .categorySelected{height:50px}.categories button{min-width:0}.lower{grid-template-columns:1fr}.formula{min-height:110px}.heading{flex-direction:column;gap:3px}.recipeStrip{min-height:100px}.recipeColumn{height:88px}.description{font-size:12px}.guide{font-size:11px}.inventorySlots{gap:2px}.panel{padding:0 6px 9px}}
+
+.materialGrid,.inventorySlots{--slot-size:var(--craft-cell)}
+@media(max-width:600px){.shell{max-height:calc(100vh - 135px)}.panel{zoom:1}}
+
+.shell .variantUp,.shell .variantDown{left:7px;width:28px;height:27px;padding:2px;opacity:.55}.variantUp svg,.variantDown svg{width:100%;height:100%}.variantUp:before,.variantDown:after{position:absolute;left:-10px;font-size:10px}.variantUp:before{content:"▲";top:6px}.variantDown:after{content:"▼";top:6px}
+
+/* Explicit panel width prevents CSS zoom from shrinking the nine-slot column. */
+.shell{width:max-content}.panel{width:660px}
+@media(max-width:600px){.shell{width:94vw}.panel{width:94vw}}

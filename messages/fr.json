@@ -9,6 +9,11 @@
     "shop": "Boutique"
   },
   "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · Style console",
+      "description": "Jeu local non officiel en développement. Explorez, minez, construisez, fabriquez et sauvegardez dans le navigateur. Le second joueur utilise une manette.",
+      "players": "1–2 joueurs en local"
+    },
     "title": "Tous les Jeux",
     "subtitle": "Choisissez votre prochaine aventure",
     "vanilla": {

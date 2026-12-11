@@ -1,11 +1,9 @@
 import { Metadata } from 'next';
 import ArenaGame from '@/components/arena/ArenaGame';
-
-const baseUrl = 'https://azuretier.net';
+import { buildPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const localePrefix = locale === 'ja' ? '' : `/${locale}`;
 
   const titles: Record<string, string> = {
     ja: '9人アリーナ | RHYTHMIA - Azuretier',
@@ -23,16 +21,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     fr: 'Mode arene simultanée pour 9 joueurs. Survivez au tempo partagé, aux astuces du chaos et aux changements de tempo.',
   };
 
-  return {
+  return buildPageMetadata({
+    locale,
+    path: '/arena',
     title: titles[locale] || titles.en,
     description: descriptions[locale] || descriptions.en,
-    openGraph: {
-      title: titles[locale] || titles.en,
-      description: descriptions[locale] || descriptions.en,
-      url: `${baseUrl}${localePrefix}/arena`,
-      images: [{ url: `${baseUrl}/rhythmia.png`, width: 1200, height: 630 }],
-    },
-  };
+  });
 }
 
 export default function ArenaPage() {

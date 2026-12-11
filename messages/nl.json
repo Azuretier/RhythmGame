@@ -1,4 +1,11 @@
 {
+  "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · Consolestijl",
+      "description": "Onofficieel lokaal spel in ontwikkeling. Verken, mijn, bouw, maak voorwerpen en sla op in je browser. Een tweede speler doet mee met een gamepad.",
+      "players": "1–2 lokale spelers"
+    }
+  },
   "lobby": {
     "loading": "LADEN",
     "selectServer": "SELECTEER MODUS",

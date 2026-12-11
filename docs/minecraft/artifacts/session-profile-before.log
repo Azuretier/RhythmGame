@@ -1,0 +1,170 @@
+
+ RUN  v4.0.18 D:/-/GitHub/azuretier.net
+
+stdout | src/lib/minecraft-console/__tests__/session-profile.test.ts > session phase profile fixture > records initial 49-chunk simulation phase timings
+{
+  "kind": "Node simulation profile; not browser FPS",
+  "seed": "console-survival-118",
+  "loadedChunks": 49,
+  "constructionMs": 589.7645000000001,
+  "position": {
+    "x": 0.5,
+    "y": 95,
+    "z": -0.9
+  },
+  "totals": {
+    "physics": {
+      "calls": 10,
+      "ms": 1.6126999999999043,
+      "maxMs": 0.8768000000000029
+    },
+    "survival": {
+      "calls": 10,
+      "ms": 0.1742999999996755,
+      "maxMs": 0.09760000000005675
+    },
+    "chunkFrontier": {
+      "calls": 49,
+      "ms": 24.582100000000537,
+      "maxMs": 1.477600000000166
+    },
+    "fluids": {
+      "calls": 10,
+      "ms": 7.25220000000013,
+      "maxMs": 4.314000000000078
+    },
+    "redstone": {
+      "calls": 10,
+      "ms": 0.11229999999954998,
+      "maxMs": 0.08570000000008804
+    },
+    "systems": {
+      "calls": 10,
+      "ms": 36.20420000000013,
+      "maxMs": 25.488000000000056
+    },
+    "ecosystem": {
+      "calls": 10,
+      "ms": 1.3537000000003445,
+      "maxMs": 0.8486000000000331
+    },
+    "wholeTick": {
+      "calls": 10,
+      "ms": 41.031900000000405,
+      "maxMs": 28.120599999999968
+    }
+  },
+  "ticks": [
+    {
+      "tick": 1,
+      "physics": 0.8768000000000029,
+      "survival": 0.09760000000005675,
+      "chunkFrontier": 24.582100000000537,
+      "fluids": 0.16190000000005966,
+      "redstone": 0.08570000000008804,
+      "systems": 25.488000000000056,
+      "ecosystem": 0.8486000000000331,
+      "wholeTick": 28.120599999999968
+    },
+    {
+      "tick": 2,
+      "physics": 0.17859999999996035,
+      "survival": 0.0028999999999541615,
+      "fluids": 0.015700000000151704,
+      "redstone": 0.0027000000000043656,
+      "systems": 0.1355999999998403,
+      "ecosystem": 0.03710000000000946,
+      "wholeTick": 0.5632000000000517
+    },
+    {
+      "tick": 3,
+      "physics": 0.059599999999818465,
+      "survival": 0.0022999999998774,
+      "fluids": 0.005999999999858119,
+      "redstone": 0.001099999999951251,
+      "systems": 0.017500000000154614,
+      "ecosystem": 0.02539999999999054,
+      "wholeTick": 0.1754000000000815
+    },
+    {
+      "tick": 4,
+      "physics": 0.053200000000060754,
+      "survival": 0.0017000000000280124,
+      "fluids": 0.0059000000001105946,
+      "redstone": 0.0009000000000014552,
+      "systems": 0.013699999999971624,
+      "ecosystem": 0.11930000000006658,
+      "wholeTick": 0.23320000000012442
+    },
+    {
+      "tick": 5,
+      "physics": 0.05379999999991014,
+      "survival": 0.0022999999998774,
+      "fluids": 4.314000000000078,
+      "redstone": 0.005899999999883221,
+      "systems": 4.338600000000042,
+      "ecosystem": 0.06650000000013279,
+      "wholeTick": 4.636099999999942
+    },
+    {
+      "tick": 6,
+      "physics": 0.06719999999995707,
+      "survival": 0.0038999999999305146,
+      "fluids": 0.664299999999912,
+      "redstone": 0.0036999999999807187,
+      "systems": 3.35329999999999,
+      "ecosystem": 0.0787000000000262,
+      "wholeTick": 3.6047000000000935
+    },
+    {
+      "tick": 7,
+      "physics": 0.056100000000014916,
+      "survival": 0.0036000000000058208,
+      "fluids": 0.02229999999985921,
+      "redstone": 0.001299999999901047,
+      "systems": 0.751299999999901,
+      "ecosystem": 0.029999999999972715,
+      "wholeTick": 0.8960999999999331
+    },
+    {
+      "tick": 8,
+      "physics": 0.07230000000004111,
+      "survival": 0.0020999999999276042,
+      "fluids": 0.02320000000008804,
+      "redstone": 0.001099999999951251,
+      "systems": 0.033100000000104046,
+      "ecosystem": 0.01880000000005566,
+      "wholeTick": 0.1572000000001026
+    },
+    {
+      "tick": 9,
+      "physics": 0.13149999999995998,
+      "survival": 0.05160000000000764,
+      "fluids": 0.023799999999937427,
+      "redstone": 0.0016999999998006388,
+      "systems": 0.03389999999990323,
+      "ecosystem": 0.08189999999990505,
+      "wholeTick": 0.4233000000001539
+    },
+    {
+      "tick": 10,
+      "physics": 0.06360000000017862,
+      "survival": 0.006300000000010186,
+      "fluids": 2.015100000000075,
+      "redstone": 0.008199999999987995,
+      "systems": 2.0392000000001644,
+      "ecosystem": 0.04740000000015243,
+      "wholeTick": 2.222099999999955
+    }
+  ],
+  "pendingFluidUpdates": 431
+}
+
+ ✓ src/lib/minecraft-console/__tests__/session-profile.test.ts (1 test) 635ms
+     ✓ records initial 49-chunk simulation phase timings  634ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  10:42:45
+   Duration  1.42s (transform 409ms, setup 0ms, import 515ms, tests 635ms, environment 0ms)
+

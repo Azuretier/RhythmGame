@@ -1,4 +1,11 @@
 {
+  "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · Gaya konsol",
+      "description": "Permainan setempat tidak rasmi yang sedang dibangunkan. Teroka, lombong, bina, hasilkan barangan dan simpan dalam pelayar. Pemain kedua menyertai dengan alat kawalan permainan.",
+      "players": "1–2 pemain setempat"
+    }
+  },
   "lobby": {
     "loading": "MEMUATKAN",
     "selectServer": "PILIH MOD",

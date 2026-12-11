@@ -1,4 +1,11 @@
 {
+  "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · Phong cách console",
+      "description": "Trò chơi cục bộ không chính thức đang được phát triển. Khám phá, khai thác, xây dựng, chế tạo và lưu trong trình duyệt. Người chơi thứ hai tham gia bằng tay cầm.",
+      "players": "1–2 người chơi cục bộ"
+    }
+  },
   "lobby": {
     "loading": "ĐANG TẢI",
     "selectServer": "CHỌN CHẾ ĐỘ",

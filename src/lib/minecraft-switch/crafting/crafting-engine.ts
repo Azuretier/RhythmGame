@@ -6,7 +6,8 @@
 // Supports horizontal mirroring, pattern trimming, and recipe discovery.
 // =============================================================================
 
-import type { CraftingRecipe } from '@/types/minecraft-switch';
+import type { CraftingRecipe, InventorySlot } from '@/types/minecraft-switch';
+import { InventoryManager, cloneInventorySlot, getMaxStackSize } from '../inventory';
 import { RECIPES, RECIPE_CATEGORIES } from './recipes';
 
 // =============================================================================
@@ -15,6 +16,10 @@ import { RECIPES, RECIPE_CATEGORIES } from './recipes';
 
 /** A crafting grid cell: item ID string or null for empty. */
 export type GridCell = string | null;
+
+const REMAINDER_ITEMS: Readonly<Record<string, string>> = {
+  milk_bucket: 'bucket', water_bucket: 'bucket', lava_bucket: 'bucket', honey_bottle: 'glass_bottle',
+};
 
 /** The result of a successful recipe match. */
 export interface CraftResult {
@@ -165,6 +170,7 @@ export class CraftingEngine {
    * @returns The matched CraftingRecipe, or null if no recipe matches.
    */
   matchRecipe(grid: GridCell[], gridWidth: number): CraftingRecipe | null {
+    if ((gridWidth !== 2 && gridWidth !== 3) || grid.length !== gridWidth * gridWidth) return null;
     const gridHeight = grid.length / gridWidth;
 
     // Build 2D grid
@@ -289,6 +295,61 @@ export class CraftingEngine {
       item: recipe.result,
       count: recipe.resultCount,
     };
+  }
+
+  /**
+   * Category crafting allocates actual inventory ingredients into the same grid
+   * transaction used by manual crafting. Only a completely successful transaction
+   * replaces the inventory; missing inputs or output space leave everything intact.
+   */
+  craftFromInventory(inventory: InventoryManager, recipeOrId: CraftingRecipe | string, hasTable = false): CraftResult | null {
+    const recipe = this.craftingRecipes.find(candidate => candidate.id === (typeof recipeOrId === 'string' ? recipeOrId : recipeOrId.id));
+    if (!recipe || (!hasTable && this.requiresCraftingTable(recipe))) return null;
+    const width = hasTable ? 3 : 2;
+    const grid: (InventorySlot | null)[] = new Array(width * width).fill(null);
+    if (recipe.type === 'shaped' && recipe.pattern && recipe.key) {
+      recipe.pattern.forEach((row, y) => [...row].forEach((key, x) => {
+        if (key !== ' ') grid[y * width + x] = { item: recipe.key![key], count: 1 };
+      }));
+    } else {
+      recipe.ingredients?.forEach((item, index) => { grid[index] = { item, count: 1 }; });
+    }
+    const staged = new InventoryManager();
+    staged.deserialize(inventory.serialize());
+    for (const ingredient of grid) {
+      if (ingredient && staged.consumeItem(ingredient.item, 1) !== 1) return null;
+    }
+    const result = this.craftGrid(staged, grid, width);
+    if (!result) return null;
+    // Containers returned by recipes are in the consumed grid and also belong to
+    // the player when using category crafting.
+    for (const item of grid) if (item && staged.addStack(item) !== 0) return null;
+    inventory.deserialize(staged.serialize());
+    return result;
+  }
+
+  /** Take one manual-grid result, consuming each occupied slot exactly once. */
+  craftGrid(inventory: InventoryManager, grid: (InventorySlot | null)[], gridWidth: number, storeOutput = true): CraftResult | null {
+    if (grid.some(slot => slot && (!Number.isInteger(slot.count) || slot.count <= 0 || slot.count > getMaxStackSize(slot.item)))) return null;
+    const result = this.getCraftResult(grid.map(slot => slot?.item ?? null), gridWidth);
+    if (!result) return null;
+    const staged = new InventoryManager();
+    staged.deserialize(inventory.serialize());
+    const nextGrid = grid.map(cloneInventorySlot);
+    const looseRemainders: InventorySlot[] = [];
+    for (let index = 0; index < nextGrid.length; index++) {
+      const slot = nextGrid[index];
+      if (!slot) continue;
+      const remainder = REMAINDER_ITEMS[slot.item];
+      slot.count -= 1;
+      if (slot.count === 0) nextGrid[index] = remainder ? { item: remainder, count: 1 } : null;
+      else if (remainder) looseRemainders.push({ item: remainder, count: 1 });
+    }
+    if (storeOutput && staged.addItem(result.item, result.count) !== 0) return null;
+    for (const item of looseRemainders) if (staged.addStack(item) !== 0) return null;
+    inventory.deserialize(staged.serialize());
+    grid.splice(0, grid.length, ...nextGrid);
+    return result;
   }
 
   /**

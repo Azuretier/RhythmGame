@@ -1,0 +1,21 @@
+
+> azuret.net@0.1.0 test
+> vitest run
+
+
+ RUN  v4.0.18 D:/-/GitHub/azuretier.net
+
+ ✓ src/lib/minecraft-console/__tests__/settings.test.ts (3 tests) 3ms
+ ✓ src/components/tetris99/__tests__/lockdown.test.ts (5 tests) 3ms
+ ✓ src/components/rhythmia/__tests__/multiplayer-battle-rules.test.ts (14 tests) 5ms
+ ✓ src/lib/tower-defense/__tests__/ring-engine.test.ts (2 tests) 4ms
+ ✓ src/components/rhythmia/tetris/__tests__/cardEffects.test.ts (58 tests) 17ms
+ ✓ src/lib/minecraft-switch/__tests__/inventory-crafting-save.test.ts (19 tests) 16ms
+ ✓ src/lib/minecraft-switch/__tests__/world-runtime.test.ts (11 tests) 479ms
+     ✓ generates identical chunks regardless of generation order or gameplay randomness  369ms
+
+ Test Files  7 passed (7)
+      Tests  112 passed (112)
+   Start at  10:07:46
+   Duration  1.16s (transform 1.03s, setup 0ms, import 1.31s, tests 526ms, environment 1ms)
+

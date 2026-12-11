@@ -1,0 +1,100 @@
+- alert
+- generic "Minecraft 3D ワールド"
+- status: 30秒ごとに自動保存
+- region "作業台クラフト":
+  - navigation "クラフトのカテゴリ":
+    - button "建築":
+    - button "道具・武器" [pressed]:
+    - button "食べ物":
+    - button "防具":
+    - button "レッドストーン":
+    - button "乗り物":
+    - button "装飾":
+  - heading "道具・武器" [level=2]
+  - generic: 作業台 · 3×3
+  - generic "レシピ選択":
+    - button "前の素材・種類": ▲
+    - button "レシピ Wooden Pickaxe" [active] [pressed]:
+    - button "次の素材・種類": ▼
+    - button "レシピ Wooden Axe":
+    - button "レシピ Wooden Shovel":
+    - button "レシピ Wooden Sword":
+    - button "レシピ Flint And Steel":
+    - button "レシピ Bucket":
+  - region "材料と完成品":
+    - heading "Wooden Pickaxe" [level=3]
+    - generic "Oak Planks":
+    - generic "Oak Planks":
+    - generic "Oak Planks":
+    - generic "材料なし"
+    - generic "Stick":
+    - generic "材料なし"
+    - generic "材料なし"
+    - generic "Stick":
+    - generic "材料なし"
+    - generic: ➜
+    - button "選択したレシピを作成":
+      - generic: "1"
+    - generic: 1個作成できます
+    - generic: 種類 1 / 5
+  - region "クラフト中の所持品":
+    - heading "持ち物" [level=3]
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "空"
+    - img "Dirt ×10":
+      - generic: "10"
+    - img "Leather ×1":
+    - img "Raw Beef ×2":
+      - generic: "2"
+    - img "Oak Sapling ×1":
+    - img "Stick ×6":
+      - generic: "6"
+    - img "Oak Planks ×5":
+      - generic: "5"
+    - img "空"
+    - img "Wooden Pickaxe ×1":
+    - img "空"
+- contentinfo "クラフト操作":
+  - button "Enter 作成":
+    - generic: Enter
+    - text: 作成
+  - button "Esc 終了":
+    - generic: Esc
+    - text: 終了
+  - button "X 説明":
+    - generic: X
+    - text: 説明
+  - button "前のカテゴリ":
+    - generic: Q
+  - button "次のカテゴリ":
+    - generic: E
+    - text: カテゴリ
+  - generic: ← → レシピ · ↑ ↓ 種類
+  - button "V クラシック":
+    - generic: V
+    - text: クラシック

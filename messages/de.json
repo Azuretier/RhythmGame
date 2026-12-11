@@ -1,4 +1,11 @@
 {
+  "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · Konsolenstil",
+      "description": "Inoffizielles lokales Spiel in Entwicklung. Erkunde, baue Rohstoffe ab, errichte Gebäude, stelle Gegenstände her und speichere im Browser. Ein zweiter Spieler nutzt ein Gamepad.",
+      "players": "1–2 lokale Spieler"
+    }
+  },
   "lobby": {
     "loading": "LADEN",
     "selectServer": "MODUS WÄHLEN",

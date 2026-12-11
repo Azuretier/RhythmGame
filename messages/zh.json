@@ -1,4 +1,11 @@
 {
+  "games": {
+    "minecraftConsole": {
+      "title": "Minecraft · 主机风格",
+      "description": "开发中的非官方本地游戏。探索、挖掘、建造、合成，并在浏览器中保存。第二名玩家使用手柄加入。",
+      "players": "本地1–2名玩家"
+    }
+  },
   "lobby": {
     "loading": "加载中",
     "selectServer": "选择模式",
