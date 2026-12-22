@@ -331,6 +331,7 @@ export default function WikiPage() {
             <button
               key={item.id}
               className={`${styles.sidebarItem} ${activePage === item.id ? styles.sidebarActive : ''}`}
+              data-ga-action={'wiki_' + item.id.replace(/-/g, '_')}
               onClick={() => switchPage(item.id)}
             >
               {t(item.labelKey)}
@@ -343,6 +344,7 @@ export default function WikiPage() {
         {/* CENTER — scrollable content */}
         <main
           ref={contentRef}
+          data-ga-view={activePage}
           className={`${styles.content} ${!hasRightToc ? styles.contentWide : ''}`}
           onScroll={handleScroll}
         >
@@ -1064,6 +1066,7 @@ export default function WikiPage() {
                 <button
                   key={sub.id}
                   className={`${styles.tocItem} ${activeSub === sub.id ? styles.tocActive : ''}`}
+                  data-ga-action={'wiki_' + sub.id.replace(/-/g, '_')}
                   onClick={() => scrollToSub(sub.id)}
                 >
                   {t(sub.labelKey)}

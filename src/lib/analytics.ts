@@ -14,8 +14,8 @@ interface GameStartParams {
 
 interface GameEndParams {
   game_mode: GameMode;
-  score: number;
-  lines: number;
+  score?: number;
+  lines?: number;
   duration_seconds?: number;
   result?: 'win' | 'loss' | 'completed';
 }

@@ -10,6 +10,7 @@ import type { Piece, FeatureSettings } from './types';
 import { DEFAULT_FEATURE_SETTINGS } from './types';
 import { getModifiers } from './protocol';
 import SkinAmbientEffects from '@/components/profile/SkinAmbientEffects';
+import { recordAction } from '@/lib/behavior';
 
 // Advancements
 import { recordGameEnd, checkLiveGameAdvancements } from '@/lib/advancements/storage';
@@ -694,6 +695,7 @@ export default function Rhythmia({ onQuit, onGameEnd }: RhythmiaProps) {
 
     // Track pieces placed for advancements
     gamePiecesPlacedRef.current++;
+    if (gamePiecesPlacedRef.current === 1) recordAction('play_solo_first_lock');
 
     // Determine combo for this placement (before updating state)
     const prevCombo = comboRef.current;
@@ -1136,6 +1138,7 @@ export default function Rhythmia({ onQuit, onGameEnd }: RhythmiaProps) {
     setActionToasts([]);
     corruption.reset();
     galaxyTD.reset();
+    recordAction('play_solo_start');
   }, [initAudio, initGame, corruption, galaxyTD]);
 
   // Start game — intercept for tutorial on first play
@@ -1143,6 +1146,7 @@ export default function Rhythmia({ onQuit, onGameEnd }: RhythmiaProps) {
     if (!hasTutorialBeenSeen()) {
       pendingProtocolIdRef.current = protocolId;
       setShowTutorial(true);
+      recordAction('play_solo_tutorial');
       return;
     }
     launchGame(protocolId);
@@ -1158,6 +1162,7 @@ export default function Rhythmia({ onQuit, onGameEnd }: RhythmiaProps) {
   useEffect(() => {
     if (gameOver && !advRecordedRef.current) {
       advRecordedRef.current = true;
+      recordAction('play_solo_end');
       const result = recordGameEnd({
         score: scoreRef.current,
         lines: linesRef.current,

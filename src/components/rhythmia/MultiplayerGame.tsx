@@ -12,6 +12,7 @@ import type {
 } from '@/types/multiplayer';
 import { useProfile } from '@/lib/profile/context';
 import { trackEvent } from '@/lib/analytics';
+import { recordAction } from '@/lib/behavior';
 
 type ConnectionStatus = 'disconnected' | 'connecting' | 'connected' | 'error';
 type GameMode = 'lobby' | 'room-browser' | 'waiting-room' | 'countdown' | 'playing' | 'finished' | 'ranked' | 'mob-battle';
@@ -55,6 +56,18 @@ export default function MultiplayerGame({ onQuit }: MultiplayerGameProps) {
   const [countdownNumber, setCountdownNumber] = useState<number | null>(null);
   const [gameResult, setGameResult] = useState<{ winnerId: string } | null>(null);
   const [isMobBattle, setIsMobBattle] = useState(false);
+  const trackedMobBattle = useRef(false);
+
+  // Standard and ranked matches already emit game_start/game_end in MultiplayerBattle.
+  useEffect(() => {
+    if (isMobBattle && mode === 'playing' && roomState && wsRef.current) {
+      if (!trackedMobBattle.current) recordAction('play_mob_start');
+      trackedMobBattle.current = true;
+    } else if (trackedMobBattle.current) {
+      if (mode === 'finished') recordAction('play_mob_end');
+      trackedMobBattle.current = false;
+    }
+  }, [isMobBattle, mode, roomState]);
 
   // ===== WebSocket Connection =====
   const connectWebSocketRef = useRef<() => void>(() => {});

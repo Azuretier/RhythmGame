@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useArenaSocket } from '@/hooks/useArenaSocket';
+import { recordAction } from '@/lib/behavior';
 import { useTranslations } from 'next-intl';
 import type { ArenaFeedEvent, EmoteType, TargetMode } from '@/types/arena';
 import { ARENA_MAX_PLAYERS, POWERUP_DEFS, EMOTE_DEFS } from '@/types/arena';
@@ -288,6 +289,7 @@ export default function ArenaGame() {
 
   // Game init tracking
   const gameInitRef = useRef(false);
+  const trackedMatch = useRef(false);
 
   // Beat indicator
   const beatZone = getBeatJudgment(beatPhase);
@@ -358,9 +360,16 @@ export default function ArenaGame() {
       lockStartTimeRef.current = null;
       lockMovesRef.current = 0;
       initGame('vanilla');
+      trackedMatch.current = true;
+      recordAction('play_arena_start');
+    }
+    if (phase === 'ended' && trackedMatch.current) {
+      trackedMatch.current = false;
+      recordAction('play_arena_end');
     }
     if (phase !== 'playing' && phase !== 'ended') {
       gameInitRef.current = false;
+      trackedMatch.current = false;
     }
   }, [phase, initGame]);
 

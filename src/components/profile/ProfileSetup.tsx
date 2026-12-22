@@ -97,6 +97,7 @@ export default function ProfileSetup() {
   return (
     <motion.div
       className={styles.overlay}
+      data-ga-explicit=""
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}

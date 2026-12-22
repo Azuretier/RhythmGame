@@ -232,6 +232,7 @@ export default function UpdatesPage() {
         <div className={styles.filters}>
           <button
             className={`${styles.filterBtn} ${!selectedCategory ? styles.filterActive : ''}`}
+            data-ga-action="updates_all"
             onClick={() => setSelectedCategory(null)}
           >
             {t('updates.all')}
@@ -241,6 +242,7 @@ export default function UpdatesPage() {
               <button
                 key={cat}
                 className={`${styles.filterBtn} ${selectedCategory === cat ? styles.filterActive : ''}`}
+                data-ga-action={'updates_' + cat}
                 onClick={() => setSelectedCategory(cat)}
                 style={{ '--filter-color': CATEGORY_COLORS[cat] } as React.CSSProperties}
               >

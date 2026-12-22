@@ -134,6 +134,7 @@ export const MultiplayerBattle: React.FC<Props> = ({
     const gameHardDropsRef = useRef(0);
     const gamePiecesPlacedRef = useRef(0);
     const advRecordedRef = useRef(false);
+    const trackedSeedRef = useRef<number | null>(null);
     const liveNotifiedRef = useRef<Set<string>>(new Set());
     const [toastIds, setToastIds] = useState<string[]>([]);
 
@@ -526,6 +527,7 @@ export const MultiplayerBattle: React.FC<Props> = ({
                     bestTetrisIn60s: bestTetrisIn60sRef.current,
                 });
                 if (result.newlyUnlockedIds.length > 0) setToastIds(result.newlyUnlockedIds);
+                trackEvent('game_end', { game_mode: 'multiplayer', result: 'loss' });
             }
             onGameEnd(opponent?.id || '');
             render();
@@ -938,7 +940,11 @@ export const MultiplayerBattle: React.FC<Props> = ({
 
         fillQueue();
         spawnPiece();
-        trackEvent('game_start', { game_mode: 'multiplayer' });
+        // Effect replay must not count the same match twice. The seed stays local.
+        if (trackedSeedRef.current !== gameSeed) {
+            trackedSeedRef.current = gameSeed;
+            trackEvent('game_start', { game_mode: 'multiplayer' });
+        }
 
         setTimeout(() => sendBoardUpdate(), 100);
 

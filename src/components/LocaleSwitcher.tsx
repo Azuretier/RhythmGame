@@ -65,6 +65,7 @@ export default function LocaleSwitcher() {
         <div className={styles.wrapper} ref={ref}>
             <button
                 className={styles.trigger}
+                data-ga-action="language_menu"
                 onClick={() => setOpen((prev) => !prev)}
                 aria-expanded={open}
                 aria-haspopup="listbox"
@@ -100,6 +101,7 @@ export default function LocaleSwitcher() {
                             >
                                 <button
                                     role="option"
+                                    data-ga-action="language"
                                     aria-selected={locale === loc}
                                     className={`${styles.option} ${locale === loc ? styles.active : ''}`}
                                     onClick={() => handleChange(loc)}

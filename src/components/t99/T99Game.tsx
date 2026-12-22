@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import styles from './T99Game.module.css';
+import { recordAction } from '@/lib/behavior';
 
 type PieceType = 'I' | 'O' | 'T' | 'S' | 'Z' | 'J' | 'L';
 type CellValue = PieceType | 'G' | null;
@@ -367,6 +368,17 @@ export default function T99Game() {
   const [attackers, setAttackers] = useState(initialGame.attackers);
   const [place, setPlace] = useState(initialGame.place);
   const [status, setStatus] = useState<GameStatus>(initialGame.status);
+  // This mode starts on mount. Pausing/resuming does not create another run.
+  const trackedRun = useRef<'initial' | 'playing' | 'ended'>('initial');
+  useEffect(() => {
+    if (trackedRun.current === 'initial' && status === 'playing') {
+      trackedRun.current = 'playing';
+      recordAction('play_t99_start');
+    } else if (trackedRun.current === 'playing' && (status === 'gameover' || status === 'victory')) {
+      trackedRun.current = 'ended';
+      recordAction('play_t99_end');
+    }
+  }, [status]);
   const [lastAction, setLastAction] = useState(initialGame.lastAction);
   const [elapsedSeconds, setElapsedSeconds] = useState(initialGame.elapsedSeconds);
 
@@ -433,6 +445,8 @@ export default function T99Game() {
     setStatus(nextGame.status);
     setLastAction(nextGame.lastAction);
     setElapsedSeconds(nextGame.elapsedSeconds);
+    trackedRun.current = 'playing';
+    recordAction('play_t99_start');
   }, []);
 
   const movePiece = useCallback((dx: number, dy: number) => {

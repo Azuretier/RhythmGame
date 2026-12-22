@@ -4,6 +4,7 @@
 import type { CSSProperties, Ref } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
+import { recordAction } from '@/lib/behavior';
 import type { Board as RhythmBoardState, Piece as RhythmPiece } from '@/components/rhythmia/tetris/types';
 import {
   getShape,
@@ -1685,6 +1686,7 @@ export default function Tetris99GameProper() {
 
   function eliminatePlayer() {
     if (!playerAliveRef.current || stateRef.current === 'gameOver') return;
+    if (stateRef.current === 'playing') recordAction('play_tetris99_end');
     clearDAS();
     clearSoftDrop();
     clearLockTimer();
@@ -1721,6 +1723,8 @@ export default function Tetris99GameProper() {
 
   function finishMatch(victory: boolean, winnerName: string | null = null) {
     if (stateRef.current === 'gameOver') return;
+    // A player who stayed to spectate already ended their run on elimination.
+    if (stateRef.current === 'playing' && playerAliveRef.current) recordAction('play_tetris99_end');
     const lostWhileAlive = !victory && playerAliveRef.current;
     clearDAS();
     clearSoftDrop();
@@ -2463,6 +2467,7 @@ export default function Tetris99GameProper() {
       if (countdownRef.current <= 0) {
         countdownRef.current = 0;
         stateRef.current = 'playing';
+        recordAction('play_tetris99_start');
         battleStartedAtRef.current = Date.now();
         battleEndedAtRef.current = null;
         matchEndedAtRef.current = null;

@@ -20,7 +20,6 @@ import GlobalNav from '@/components/layout/GlobalNav';
 import { buildGameJsonLd, buildPageMetadata } from '@/lib/seo';
 
 import CtaAnalytics from '@/components/CtaAnalytics';
-import { GoogleAnalytics } from "@next/third-parties/google";
 
 const geistSans = localFont({
     src: "../fonts/GeistVF.woff",
@@ -111,7 +110,7 @@ export default async function LocaleLayout({ children, params }: Props) {
                         </ShapeProvider>
                     </UiThemeProvider>
                 </NextIntlClientProvider>
-                {gaId && <><GoogleAnalytics gaId={gaId} /><CtaAnalytics /></>}
+                {gaId && <CtaAnalytics gaId={gaId} />}
             </body>
         </html>
     );

@@ -91,7 +91,7 @@ export default function Homepage() {
                 )}
             </AnimatePresence>
 
-            <div className={styles.page}>
+            <div className={styles.page} data-ga-scroll="" data-ga-view={showProfileSetup ? 'setup' : isLoading ? 'loading' : 'home'}>
                 <SkinAmbientEffects intensity="idle" />
 
                 {/* Profile setup overlay */}
