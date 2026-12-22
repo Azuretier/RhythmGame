@@ -17,6 +17,7 @@ import VanillaGame from '@/components/rhythmia/tetris';
 import MultiplayerGame from '@/components/rhythmia/MultiplayerGame';
 import AnimatedLogo from '@/components/rhythmia/AnimatedLogo';
 import SkinAmbientEffects from '@/components/profile/SkinAmbientEffects';
+import GlobalFooter from '@/components/layout/GlobalFooter';
 import { useRouter } from '@/i18n/navigation';
 import styles from './homepage.module.css';
 
@@ -242,6 +243,8 @@ export default function Homepage() {
                     </div>
                 </motion.section>
 
+                {/* The fixed landing page owns scrolling, including the footer. */}
+                <GlobalFooter />
             </div>
         </>
     );

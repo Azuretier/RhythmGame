@@ -17,7 +17,6 @@ import { InventoryProvider } from '@/lib/inventory/context';
 import { LayoutConfigProvider } from '@/lib/layout/context';
 import { ShopProvider } from '@/lib/shop/context';
 import GlobalNav from '@/components/layout/GlobalNav';
-import GlobalFooter from '@/components/layout/GlobalFooter';
 import { buildGameJsonLd, buildPageMetadata } from '@/lib/seo';
 
 import CtaAnalytics from '@/components/CtaAnalytics';
@@ -100,7 +99,6 @@ export default async function LocaleLayout({ children, params }: Props) {
                                                     <Provider>
                                                         <GlobalNav />
                                                         {children}
-                                                        <GlobalFooter />
                                                     </Provider>
                                                 </LayoutConfigProvider>
                                             </VersionProvider>

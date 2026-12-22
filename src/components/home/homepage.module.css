@@ -8,6 +8,8 @@
   inset: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  /* Keep footer links clear of the fixed version switcher at the bottom. */
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
   background: var(--skin-background, #000000);
   color: var(--skin-foreground, #ffffff);
   font-family: var(--theme-font-body, 'Inter', sans-serif);
