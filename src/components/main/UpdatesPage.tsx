@@ -158,14 +158,14 @@ export default function UpdatesPage() {
       {/* Header */}
       <header className={styles.header}>
         <div className={styles.headerLeft}>
-          <button className={styles.backBtn} onClick={() => router.push('/')}>
+          <button data-ga-cta="updates_home" className={styles.backBtn} onClick={() => router.push('/')}>
             ← {t('nav.lobby')}
           </button>
           <span className={styles.logo}>azuretier.net</span>
           <span className={styles.updatesLabel}>{t('nav.updates')}</span>
         </div>
         <div className={styles.headerRight}>
-          <button className={styles.navLink} onClick={() => router.push('/wiki')}>
+          <button data-ga-cta="updates_wiki" className={styles.navLink} onClick={() => router.push('/wiki')}>
             Wiki
           </button>
           <LocaleSwitcher />
@@ -303,6 +303,7 @@ export default function UpdatesPage() {
                           </ul>
                         )}
                         <a
+                          data-ga-cta="updates_pr"
                           href={`https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/pull/${update.number}`}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -322,6 +323,7 @@ export default function UpdatesPage() {
         {/* Footer link */}
         <div className={styles.footerLink}>
           <a
+            data-ga-cta="updates_pr_list"
             href={`https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/pulls?q=is%3Apr+is%3Amerged`}
             target="_blank"
             rel="noopener noreferrer"

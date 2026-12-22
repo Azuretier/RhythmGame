@@ -68,6 +68,7 @@ export default function GamesHub() {
           return (
             <motion.button
               key={game.id}
+              data-ga-cta={isLocked ? undefined : `games_${game.id.replace(/[A-Z]/g, c => '_' + c.toLowerCase())}`}
               className={`${styles.card} ${isLocked ? styles.cardLocked : ''}`}
               onClick={() => !isLocked && router.push(game.route)}
               initial={{ opacity: 0, y: 20 }}

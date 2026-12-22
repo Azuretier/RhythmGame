@@ -42,7 +42,7 @@ export default function GlobalNav() {
   // Show back button on game pages instead of nav
   if (isGamePage) {
     return (
-      <button className={styles.backButton} onClick={() => router.push('/')}>
+      <button data-ga-cta="nav_back" className={styles.backButton} onClick={() => router.push('/')}>
         <ArrowLeft size={14} />
         {t('lobby')}
       </button>
@@ -55,42 +55,48 @@ export default function GlobalNav() {
   return (
     <nav className={styles.navbar}>
       <div className={styles.navInner}>
-        <button className={styles.navLogo} onClick={() => router.push('/')}>
+        <button data-ga-cta="nav_logo" className={styles.navLogo} onClick={() => router.push('/')}>
           azuretier<span className={styles.navLogoAccent}>.net</span>
         </button>
 
         <div className={styles.navLinks}>
           <button
+            data-ga-cta="nav_games"
             className={`${styles.navLink} ${isActive('/games')}`}
             onClick={() => router.push('/games')}
           >
             {t('games')}
           </button>
           <button
+            data-ga-cta="nav_wiki"
             className={`${styles.navLink} ${isActive('/wiki')}`}
             onClick={() => router.push('/wiki')}
           >
             {t('wiki')}
           </button>
           <button
+            data-ga-cta="nav_updates"
             className={`${styles.navLink} ${isActive('/updates')}`}
             onClick={() => router.push('/updates')}
           >
             {t('updates')}
           </button>
           <button
+            data-ga-cta="nav_shop"
             className={`${styles.navLink} ${isActive('/shop')}`}
             onClick={() => router.push('/shop')}
           >
             {t('shop')}
           </button>
           <button
+            data-ga-cta="nav_loyalty"
             className={`${styles.navLink} ${isActive('/loyalty')}`}
             onClick={() => router.push('/loyalty')}
           >
             {t('loyalty')}
           </button>
           <button
+            data-ga-cta="nav_settings"
             className={`${styles.navLink} ${isActive('/settings')}`}
             onClick={() => router.push('/settings')}
           >

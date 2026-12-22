@@ -56,7 +56,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     setStoredProfile(newProfile);
     setIsProfileSetup(true);
     setShowProfileSetup(false);
-    trackEvent('profile_created', { player_name: newProfile.name });
+    trackEvent('profile_created', {});
 
     // Sync to Firestore if Google account is linked
     if (auth?.currentUser && isGoogleLinked(auth.currentUser)) {

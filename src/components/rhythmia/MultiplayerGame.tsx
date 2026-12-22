@@ -155,7 +155,6 @@ export default function MultiplayerGame({ onQuit }: MultiplayerGameProps) {
         setError(null);
         trackEvent('multiplayer_match_joined', {
           game_mode: 'multiplayer',
-          room_code: msg.roomCode,
           player_count: msg.roomState.players.length,
         });
         break;
@@ -394,6 +393,7 @@ export default function MultiplayerGame({ onQuit }: MultiplayerGameProps) {
 
           <div className={styles.modeGrid}>
             <div
+              data-ga-cta="multiplayer_online"
               className={`${styles.modeCard} ${styles.online}`}
               onClick={() => {
                 if (connectionStatus !== 'connected') {
@@ -407,6 +407,7 @@ export default function MultiplayerGame({ onQuit }: MultiplayerGameProps) {
               <p className={styles.modeDesc}>Real-time battle against other players</p>
             </div>
             <div
+              data-ga-cta="multiplayer_ranked"
               className={`${styles.modeCard} ${styles.ranked}`}
               onClick={() => {
                 if (connectionStatus !== 'connected') {
@@ -420,6 +421,7 @@ export default function MultiplayerGame({ onQuit }: MultiplayerGameProps) {
               <p className={styles.modeDesc}>Climb the ranks with AI fallback matchmaking</p>
             </div>
             <div
+              data-ga-cta="multiplayer_mob"
               className={`${styles.modeCard} ${styles.mobBattle}`}
               onClick={() => {
                 if (connectionStatus !== 'connected') {

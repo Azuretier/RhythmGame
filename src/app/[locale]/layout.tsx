@@ -20,7 +20,7 @@ import GlobalNav from '@/components/layout/GlobalNav';
 import GlobalFooter from '@/components/layout/GlobalFooter';
 import { buildGameJsonLd, buildPageMetadata } from '@/lib/seo';
 
-// Vercel Analytics
+import CtaAnalytics from '@/components/CtaAnalytics';
 import { GoogleAnalytics } from "@next/third-parties/google";
 
 const geistSans = localFont({
@@ -65,7 +65,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     // Provide all messages to the client side
     const messages = await getMessages();
 
-    const gaId = process.env.NEXT_PUBLIC_GA_ID;
+    const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
 
     const t = await getTranslations({ locale, namespace: 'meta' });
     const jsonLd = buildGameJsonLd(locale, t('description'));
@@ -113,7 +113,7 @@ export default async function LocaleLayout({ children, params }: Props) {
                         </ShapeProvider>
                     </UiThemeProvider>
                 </NextIntlClientProvider>
-                {gaId && <GoogleAnalytics gaId={gaId} />}
+                {gaId && <><GoogleAnalytics gaId={gaId} /><CtaAnalytics /></>}
             </body>
         </html>
     );

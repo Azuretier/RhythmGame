@@ -145,6 +145,7 @@ export default function ProfileSetup() {
 
               <div className={styles.buttons}>
                 <button
+                  data-ga-cta="profile_icon_next"
                   className={styles.btnNext}
                   onClick={goNext}
                   disabled={!canProceed()}
@@ -201,6 +202,7 @@ export default function ProfileSetup() {
                   {t('back')}
                 </button>
                 <button
+                  data-ga-cta="profile_name_next"
                   className={styles.btnNext}
                   onClick={goNext}
                   disabled={!canProceed()}
@@ -247,7 +249,7 @@ export default function ProfileSetup() {
                 <button className={styles.btnBack} onClick={goBack}>
                   {t('back')}
                 </button>
-                <button className={styles.btnNext} onClick={goNext}>
+                <button data-ga-cta="profile_language_next" className={styles.btnNext} onClick={goNext}>
                   {t('next')}
                 </button>
               </div>
@@ -308,7 +310,7 @@ export default function ProfileSetup() {
                 <button className={styles.btnBack} onClick={goBack}>
                   {t('back')}
                 </button>
-                <button className={styles.btnNext} onClick={handleComplete}>
+                <button data-ga-cta="profile_confirm" className={styles.btnNext} onClick={handleComplete}>
                   OK
                 </button>
               </div>

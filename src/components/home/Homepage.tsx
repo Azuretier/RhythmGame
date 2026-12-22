@@ -175,6 +175,7 @@ export default function Homepage() {
                     </p>
                     <div className={styles.heroCta}>
                         <button
+                            data-ga-cta="hero_play"
                             className={styles.btnPrimary}
                             onClick={() => launchGame('vanilla')}
                         >
@@ -182,6 +183,7 @@ export default function Homepage() {
                             {t('home.hero.play')}
                         </button>
                         <button
+                            data-ga-cta="hero_wiki"
                             className={styles.btnSecondary}
                             onClick={() => router.push('/wiki')}
                         >
@@ -211,6 +213,7 @@ export default function Homepage() {
                             return (
                                 <motion.div
                                     key={feature.id}
+                                    data-ga-cta={isLocked ? undefined : `home_${feature.id}`}
                                     className={`${styles.featureCard} ${isLocked ? styles.featureCardLocked : ''}`}
                                     onClick={() => !isLocked && handleFeatureClick(feature.action)}
                                     whileHover={isLocked ? {} : { scale: 1.01 }}

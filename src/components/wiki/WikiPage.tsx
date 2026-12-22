@@ -307,14 +307,14 @@ export default function WikiPage() {
       {/* ===== Header ===== */}
       <header className={styles.header}>
         <div className={styles.headerLeft}>
-          <button className={styles.backBtn} onClick={() => router.push('/')}>
+          <button data-ga-cta="wiki_home" className={styles.backBtn} onClick={() => router.push('/')}>
             {t('backToLobby')}
           </button>
           <span className={styles.logo}>azuretier.net</span>
           <span className={styles.wikiLabel}>WIKI</span>
         </div>
         <div className={styles.headerRight}>
-          <button className={styles.navLink} onClick={() => router.push('/updates')}>
+          <button data-ga-cta="wiki_updates" className={styles.navLink} onClick={() => router.push('/updates')}>
             {t('updatesLink')}
           </button>
           <LocaleSwitcher />
@@ -1024,7 +1024,7 @@ export default function WikiPage() {
                   </div>
 
                   {/* YouTube Channel */}
-                  <a href={forYouConfig.youtubeChannel} target="_blank" rel="noopener noreferrer" className={styles.channelLink}>
+                  <a data-ga-cta="wiki_youtube" href={forYouConfig.youtubeChannel} target="_blank" rel="noopener noreferrer" className={styles.channelLink}>
                     {t('visitChannel')} &rarr;
                   </a>
                 </section>

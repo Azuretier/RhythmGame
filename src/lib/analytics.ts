@@ -27,7 +27,6 @@ interface AchievementUnlockedParams {
 
 interface MultiplayerMatchJoinedParams {
   game_mode: GameMode;
-  room_code?: string;
   player_count?: number;
 }
 
@@ -38,10 +37,6 @@ interface RankedMatchResultParams {
   tier_name: string;
   is_promotion: boolean;
   is_demotion: boolean;
-}
-
-interface ProfileCreatedParams {
-  player_name: string;
 }
 
 interface SkinCustomizedParams {
@@ -60,7 +55,7 @@ interface AnalyticsEventMap {
   achievement_unlocked: AchievementUnlockedParams;
   multiplayer_match_joined: MultiplayerMatchJoinedParams;
   ranked_match_result: RankedMatchResultParams;
-  profile_created: ProfileCreatedParams;
+  profile_created: Record<string, never>;
   skin_customized: SkinCustomizedParams;
   loyalty_points_earned: LoyaltyPointsEarnedParams;
 }
