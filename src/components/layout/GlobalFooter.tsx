@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { useLayoutConfig } from '@/lib/layout/context';
-import { useSiteLink } from '@/lib/useSiteLink';
 import styles from './GlobalFooter.module.css';
 
 export default function GlobalFooter() {
@@ -11,7 +10,6 @@ export default function GlobalFooter() {
   const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
-  const portfolioUrl = useSiteLink('footer_portfolio');
 
   if (!showFooter || pathname !== '/') return null;
 
@@ -26,7 +24,14 @@ export default function GlobalFooter() {
           <button data-ga-cta="footer_updates" className={styles.footerLink} onClick={() => router.push('/updates')}>
             Updates
           </button>
-          <a data-ga-cta="footer_portfolio" className={styles.footerLink} href={portfolioUrl} target="_blank" rel="noopener noreferrer">
+          <a
+            data-ga-cta="footer_portfolio"
+            className={styles.footerLink}
+            href="https://azuret.me/"
+            target="_blank"
+            rel="noopener"
+            referrerPolicy="strict-origin"
+          >
             azuret.me
           </a>
           <a
