@@ -725,7 +725,15 @@ function chooseExecutionPlan(
 // Runs a complete AI game loop, emitting board updates via callback
 
 export interface AIGameCallbacks {
-  onBoardUpdate: (board: (BoardCell | null)[][], score: number, lines: number, combo: number, piece?: string, hold?: string | null) => void;
+  onBoardUpdate: (
+    board: (BoardCell | null)[][],
+    score: number,
+    lines: number,
+    combo: number,
+    piece: PieceType | undefined,
+    hold: PieceType | null,
+    nextQueue: PieceType[],
+  ) => void;
   onActivePieceUpdate?: (board: (BoardCell | null)[][], piece: AIActivePieceState | null, hold?: string | null) => void;
   onGarbage: (lines: number) => void;
   onGameOver: () => void;
@@ -887,7 +895,15 @@ export class TetrisAIGame {
     }
     // Send every visible input step, not just locked pieces, so the rival uses
     // the same live-moving board presentation as the player.
-    this.callbacks.onBoardUpdate(displayBoard, this.score, this.lines, this.combo, this.activePiece?.type, this.holdPiece);
+    this.callbacks.onBoardUpdate(
+      displayBoard,
+      this.score,
+      this.lines,
+      this.combo,
+      this.activePiece?.type,
+      this.holdPiece,
+      this.nextQueue.slice(0, 3),
+    );
     this.callbacks.onActivePieceUpdate?.(
       displayBoard,
       this.activePiece ? { ...this.activePiece } : null,
@@ -1149,6 +1165,7 @@ export class TetrisAIGame {
       this.combo,
       landedPiece.type,
       this.holdPiece,
+      this.nextQueue.slice(0, 3),
     );
 
     this.callbacks.onPlacement?.({
